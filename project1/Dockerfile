@@ -1,27 +1,20 @@
-# Use Node.js as the base image
-FROM node:18-alpine AS builder
+# Use the official Node.js Alpine image for a small footprint
+FROM node:20-alpine
 
-# Set working directory
+# Set the working directory inside the container
 WORKDIR /app
 
-# Copy package files and install dependencies
+# Copy package files first to leverage Docker's cache layers
 COPY package.json package-lock.json ./
+
+# Install dependencies
 RUN npm install
 
-# Copy the rest of the application files
+# Copy the rest of the application source code
 COPY . .
 
-# Build the application
-RUN npm run build
+# Expose the port your dev server runs on (usually 5173 for Vite or 3000 for CRA)
+EXPOSE 3000
 
-# Use Nginx as the base image for serving the built app
-FROM nginx:alpine
-
-# Copy the build output to the Nginx HTML directory
-COPY --from=builder /app/dist /usr/share/nginx/html
-
-# Expose the default Nginx port
-EXPOSE 80
-
-# Start Nginx
-CMD ["nginx", "-g", "daemon off;"]
+# Start the application in development mode
+CMD ["npm", "run", "dev"]

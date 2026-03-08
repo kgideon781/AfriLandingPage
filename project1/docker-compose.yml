@@ -1,7 +1,24 @@
-version: "3"
+# version: "3"
+# services:
+#   frontend:
+#     build: .
+#     ports:
+#       - "3000:80"
+#     restart: always
+
+
+version: '3.8'
+
 services:
-  frontend:
+  web:
     build: .
     ports:
-      - "3000:80"
-    restart: always
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - WATCHPACK_POLLING=true
+      - CHOKIDAR_USEPOLLING=true
+    stdin_open: true
+    tty: true
