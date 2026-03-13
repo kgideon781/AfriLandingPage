@@ -508,7 +508,15 @@ function ArticlesPage() {
             </h2>
             <button
               className="px-4 py-2 bg-yellow-200 text-black rounded-lg hover:bg-yellow-400 transition-colors flex items-center"
-              onClick={handleSubmit}
+              // onClick={handleSubmit}
+              onClick={() => {
+                  // Logic can go here (e.g., analytics)
+                  window.open(
+                    "https://dashboard.afrikajournals.org/",
+                    "_blank",
+                    "noopener,noreferrer",
+                  );
+                }}
             >
               <PlusCircle className="h-5 w-5 mr-2" />
               Submit Article
