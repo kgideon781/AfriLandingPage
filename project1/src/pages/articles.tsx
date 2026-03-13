@@ -31,6 +31,7 @@ import Navbar2 from "../components/Navbar2";
 import Footer from "../components/Footer";
 import { fetchRelatedResearch } from "@/components/lib/api";
 import ReactMarkdown from "react-markdown";
+import { BASE_URL, API_ENDPOINTS } from "@/components/Journals/lib/config";
 
 // Types
 interface Article {
@@ -115,8 +116,8 @@ function ArticlesPage() {
       setLoading(true);
       const queryParams = new URLSearchParams();
       if (searchQuery) queryParams.append("q", searchQuery);
-      queryParams.append("searchBy", searchMode);
-      queryParams.append("page", page.toString());
+      // queryParams.append("searchBy", searchMode);
+      // queryParams.append("page", page.toString());
       queryParams.append("page_size", pageSize.toString());
       Object.entries(filters).forEach(([key, value]) => {
         if (value) queryParams.append(key, "true");
@@ -129,9 +130,11 @@ function ArticlesPage() {
       }
       const encodedQuery = combinedQuery.trim();
       if (encodedQuery) queryParams.append("query", encodedQuery);
+      // https://backend.afrikajournals.org/journal_api/articles/search/?${queryParams.toString()}
       const response = await axios.get<ApiResponse>(
-        `https://backend.afrikajournals.org/journal_api/articles/search/?${queryParams.toString()}`
+        `${BASE_URL}/journal_api/articles/search/?${queryParams.toString()}`
       );
+      console.log("Full API Request URL:", `${BASE_URL}/journal_api/articles/search/?${queryParams.toString()}`);
       const data = response.data;
       const mappedArticles = data.results.map((article: Article) => ({
         ...article,

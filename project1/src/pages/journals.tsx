@@ -67,7 +67,7 @@ export default function JournalsPage() {
         />
 
         {/* Floating AI Assistant Button */}
-        <button
+        {/* <button
           onClick={() => setShowAIAssistant(true)}
           className="fixed bottom-6 right-6 bg-green-400 text-white rounded-full p-4 shadow-lg hover:bg-primary/90 transition-colors"
           aria-label="Research Assistant"
@@ -91,7 +91,7 @@ export default function JournalsPage() {
             <path d="M3 5h4" />
             <path d="M17 19h4" />
           </svg>
-        </button>
+        </button> */}
       </div>
       <Footer />
     </main>

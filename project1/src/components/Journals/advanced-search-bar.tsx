@@ -20,7 +20,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import AISuggestedFilters from "./ai-features/ai-suggested-filters";
 import JournalList from "./journal-list";
 import { Journal } from "@/data/journalData";
-
+import { API_ENDPOINTS } from "././lib/config";
 interface Filter {
   id: string;
   category: string;
@@ -92,6 +92,7 @@ export default function AdvancedSearchBar({
     loadRecommendedJournals();
   }, [currentPage]);
 
+  // https://backend.afrikajournals.org/journal_api/journals/search/?page=${page}&limit=100
   const fetchFilterOptions = async () => {
     setIsLoadingFilters(true);
     try {
@@ -101,7 +102,7 @@ export default function AdvancedSearchBar({
 
       while (hasMore && page <= 20) {
         const response = await fetch(
-          `https://backend.afrikajournals.org/journal_api/journals/search/?page=${page}&limit=100`,
+          `${API_ENDPOINTS.JOURNALS_SEARCH}?page=${page}&limit=100`,
         );
 
         if (!response.ok) {
@@ -304,7 +305,15 @@ export default function AdvancedSearchBar({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setShowSubmitDialog(true)}
+                // onClick={() => setShowSubmitDialog(true)}
+                onClick={() => {
+                  // Logic can go here (e.g., analytics)
+                  window.open(
+                    "https://dashboard.afrikajournals.org/",
+                    "_blank",
+                    "noopener,noreferrer",
+                  );
+                }}
                 className="bg-primary/10 hover:bg-primary/20 text-primary w-full sm:w-auto"
               >
                 <BookOpen className="h-4 w-4 mr-2" />

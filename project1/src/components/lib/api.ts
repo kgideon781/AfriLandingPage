@@ -1,7 +1,7 @@
 import { Journal } from "@/data/journalData";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import axios from 'axios';
-
+import { BASE_URL, API_ENDPOINTS } from "@/components/Journals/lib/config";
 const apiKey = import.meta.env.VITE_OPENROUTER_API_KEY;
 if (!apiKey) {
   throw new Error("OPENROUTER_API_KEY environment variable is not set");
@@ -22,9 +22,10 @@ export async function fetchJournals(
   limit = 10,
   filters: Filter[] = []
 ) {
+  // https://backend.afrikajournals.org/journal_api/journals/search/?query=${query}&page=${page}&page_size=${limit}
   try {
     const response = await fetch(
-      `https://backend.afrikajournals.org/journal_api/journals/search/?query=${query}&page=${page}&page_size=${limit}`
+      `${BASE_URL}/journal_api/journals/search/?query=${query}&page=${page}&page_size=${limit}`
     );
 
     if (!response.ok) {
@@ -53,8 +54,9 @@ export async function fetchJournals(
 // Fetch AI-recommended journals
 export async function fetchRecommendedJournals(page = 1, limit = 10) {
   try {
+    //https://192.168.100.95:8000/journal_api/journals/?page=${page}&page_size=${limit}
     const response = await fetch(
-      `https://backend.afrikajournals.org/journal_api/journals/?page=${page}&page_size=${limit}`
+      `${BASE_URL}/journal_api/journals/?page=${page}&page_size=${limit}`
     );
 
     if (!response.ok) {
@@ -83,8 +85,9 @@ export async function fetchRecommendedJournals(page = 1, limit = 10) {
 // Fetch AI-recommended filters
 export async function fetchRecommendedFilters() {
   try {
+    //https://192.168.100.95:8000/journal_api/journals/
     const response = await fetch(
-      "https://backend.afrikajournals.org/journal_api/journals/"
+      `${BASE_URL}/journal_api/journals/`
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -113,7 +116,7 @@ export async function fetchRecommendedFilters() {
 export async function fetchSimilarJournals(journalText: string) {
   try {
     const prompt = `Find a list of similar journals with links for the following journal:\n${journalText}`;
-
+    
     const openRouterResponse = await axios.post(
       "https://openrouter.ai/api/v1/chat/completions",
       {
@@ -146,8 +149,9 @@ export async function fetchSimilarJournals(journalText: string) {
 // Fetch journal volumes and articles
 export async function fetchJournalVolumes(journalId: number) {
   try {
+    //https://192.168.100.95:8000/journal_api/api/volume/?journalId=${journalId}
     const volumesResponse = await fetch(
-      `https://backend.afrikajournals.org/journal_api/api/volume/?journalId=${journalId}`
+      `${BASE_URL}/journal_api/api/volume/?journalId=${journalId}`
     );
     if (!volumesResponse.ok) {
       throw new Error(`API error: ${volumesResponse.status}`);
@@ -156,8 +160,9 @@ export async function fetchJournalVolumes(journalId: number) {
 
     const volumesWithArticles = await Promise.all(
       volumes.map(async (volume: any) => {
+        //https://192.168.100.95:8000/journal_api/api/article/?volumeId=${volume.id}
         const articlesResponse = await fetch(
-          `https://backend.afrikajournals.org/journal_api/api/article/?volumeId=${volume.id}`
+          `${BASE_URL}/journal_api/api/article/?volumeId=${volume.id}`
         );
         if (!articlesResponse.ok) {
           throw new Error(`API error: ${articlesResponse.status}`);
@@ -177,8 +182,9 @@ export async function fetchJournalVolumes(journalId: number) {
 // Fetch journals from the backend API with pagination
 export async function fetchJournalsFromAPI(page = 1, limit = 10) {
   try {
+    //https://192.168.100.95:8000/journal_api/journals/?page=${page}&limit=${limit}
     const response = await fetch(
-      `https://backend.afrikajournals.org/journal_api/journals/?page=${page}&limit=${limit}`
+      `${BASE_URL}/journal_api/journals/?page=${page}&limit=${limit}`
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -193,8 +199,9 @@ export async function fetchJournalsFromAPI(page = 1, limit = 10) {
 // Fetch journal details from the backend API
 export async function fetchJournalDetailsFromAPI(journalId: string) {
   try {
+    //https://192.168.100.95:8000/journal_api/journals/${journalId}
     const response = await fetch(
-      `https://backend.afrikajournals.org/journal_api/journals/${journalId}`
+      `${BASE_URL}/journal_api/journals/${journalId}`
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -220,9 +227,9 @@ export async function searchJournalsFromAPI(
         params.append(key, value.toString());
       }
     });
-
+    //https://192.168.100.95:8000/journal_api/journals/search/?${params.toString()}
     const response = await fetch(
-      `https://backend.afrikajournals.org/journal_api/journals/search/?${params.toString()}`
+      `${BASE_URL}/journal_api/journals/search/?${params.toString()}`
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -237,8 +244,9 @@ export async function searchJournalsFromAPI(
 // Fetch country statistics from the backend API
 export async function fetchCountryStatsFromAPI() {
   try {
+    //https://192.168.100.95:8000/journal_api/api/journals/country-count/
     const response = await fetch(
-      `https://backend.afrikajournals.org/journal_api/api/journals/country-count/`
+      `${BASE_URL}/journal_api/api/journals/country-count/`
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -264,9 +272,9 @@ export async function downloadStatsFromAPI(
         params.append(key, value.toString());
       }
     });
-
+    //https://192.168.100.95:8000/journal_api/journals/stats/download/?${params.toString()}
     const response = await fetch(
-      `https://backend.afrikajournals.org/journal_api/journals/stats/download/?${params.toString()}`
+      `${BASE_URL}/journal_api/journals/stats/download/?${params.toString()}`
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -306,9 +314,9 @@ export async function fetchPaginatedJournals(
         params.append(filter.category, filter.value);
       });
     }
-
+    //https://192.168.100.95:8000/journal_api/journals/?${params.toString()}
     const response = await fetch(
-      `https://backend.afrikajournals.org/journal_api/journals/?${params.toString()}`
+      `${BASE_URL}/journal_api/journals/?${params.toString()}`
     );
 
     if (!response.ok) {
@@ -325,8 +333,9 @@ export async function fetchPaginatedJournals(
 // Fetch journal statistics
 export async function fetchJournalStats(filter: string) {
   try {
+    //https://192.168.100.95:8000/journal_api/api/journals/stats/
     const response = await fetch(
-      "https://backend.afrikajournals.org/journal_api/api/journals/stats/"
+      `${BASE_URL}/journal_api/api/journals/stats/`
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -348,6 +357,7 @@ export interface ResearchItem {
 
 export async function fetchRelatedResearch(queryParams: string): Promise<string> {
   try {
+    
     const openRouterResponse = await axios.post(
       "https://openrouter.ai/api/v1/chat/completions",
       {

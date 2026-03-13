@@ -19,7 +19,7 @@ import AISearchRanking from "@/components/Journals/ai-features/ai-search-ranking
 import AISummarization from "@/components/Journals/ai-features/ai-summarization";
 import CitationPrediction from "@/components/Journals/ai-features/citation-prediction";
 import { Journal } from "@/data/journalData";
-
+import { BASE_URL, API_ENDPOINTS } from "@/components/Journals/lib/config";
 interface JournalListProps {
   journals: Journal[];
   itemsPerPage?: number;
@@ -33,13 +33,26 @@ export default function JournalList({
   const [showDetails, setShowDetails] = useState(false);
   const [showCitations, setShowCitations] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-
+  const [activeSections, setActiveSections] = useState<
+    Record<number, "details" | "volumes" | "citations">
+  >({});
+  const [journalVolumes, setJournalVolumes] = useState<Record<string, any>>({});
+  const [loadingVolumes, setLoadingVolumes] = useState<Record<number, boolean>>(
+    {},
+  );
   // Pagination logic
   const totalJournals = journals?.length || 0;
   const totalPages = Math.ceil(totalJournals / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = Math.min(startIndex + itemsPerPage, totalJournals);
   const currentJournals = journals?.slice(startIndex, endIndex) || [];
+  const [expandedSummaries, setExpandedSummaries] = useState<
+    Record<number, boolean>
+  >({});
+
+  const toggleSummary = (id: number) => {
+    setExpandedSummaries((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   const handleViewDetails = (journal: any) => {
     setSelectedJournal(journal);
@@ -49,6 +62,43 @@ export default function JournalList({
   const handleViewCitations = (journal: any) => {
     setSelectedJournal(journal);
     setShowCitations(true);
+  };
+
+  // Fetch volumes from API
+  // const fetchJournalVolumes = async (journalId: number) => {
+  //   if (journalVolumes[journalId]) return; // Already loaded
+  //   setLoadingVolumes((prev) => ({ ...prev, [journalId]: true }));
+  //   try {
+  //     const res = await fetch(
+  //       `http://localhost:8000/journal_api/api/journal_volumes/${journalId}/`,
+  //     );
+  //     if (!res.ok) throw new Error("Failed to fetch volumes");
+  //     const data = await res.json();
+  //     setJournalVolumes((prev) => ({ ...prev, [journalId]: data }));
+  //   } catch (error) {
+  //     console.error(error);
+  //   } finally {
+  //     setLoadingVolumes((prev) => ({ ...prev, [journalId]: false }));
+  //   }
+  // };
+  const fetchJournalVolumes = async (journalId: number) => {
+    if (journalVolumes[journalId]) return;
+    setLoadingVolumes((prev) => ({ ...prev, [journalId]: true }));
+    try {
+      const res = await fetch(
+        `${BASE_URL}/journal_api/api/journal_volumes/${journalId}/`,
+      );
+      if (!res.ok) throw new Error("Failed to fetch volumes");
+      const data = await res.json();
+      // Use fallback to empty object if data is null
+      setJournalVolumes((prev) => ({ ...prev, [journalId]: data || {} }));
+    } catch (error) {
+      console.error(error);
+      // Set to empty object on error so the "Empty" UI displays
+      setJournalVolumes((prev) => ({ ...prev, [journalId]: {} }));
+    } finally {
+      setLoadingVolumes((prev) => ({ ...prev, [journalId]: false }));
+    }
   };
 
   const handlePageChange = (page: number) => {
@@ -72,10 +122,11 @@ export default function JournalList({
   }
 
   return (
-    <div className="space-y-6" id="journal-list-top">
+    <div className="space-y-6 mt-8" id="journal-list-top">
       {/* Journal Cards - Full Width */}
       <div className="space-y-4">
         {currentJournals.map((journal) => {
+          const activeSection = activeSections[journal.id] || "details";
           // Generate a relevance score for AI search ranking (in a real app, this would come from the API)
           // const relevanceScore = journal.isAIRecommended
           //   ? Math.floor(Math.random() * 10) + 90
@@ -115,58 +166,200 @@ export default function JournalList({
               <CardContent className="pb-2">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <div className="md:col-span-3">
-                    <p className="text-muted-foreground ">{journal.summary}</p>
-                    <a
-                      href={journal.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center text-blue-500 py-4 gap-2 text-sm"
-                    >
-                      <ExternalLink className="h-4 w-4" />
-                      Visit Journal Website
-                    </a>
+                    {/* {activeSection === "details" && (
+                      <>
+                        <p className="text-muted-foreground">
+                          {journal.summary}
+                        </p>
+                        <a
+                          href={journal.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center text-blue-500 py-4 gap-2 text-sm"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                          Visit Journal Website
+                        </a>
+                        <AISummarization
+                          journalId={journal.id}
+                          description={journal.summary}
+                        />
+                      </>
+                    )} */}
+                    {activeSection === "details" && (
+                      <>
+                        <div className="text-muted-foreground text-sm leading-relaxed">
+                          <p>
+                            {expandedSummaries[journal.id] ||
+                            journal.summary.length <= 180
+                              ? journal.summary
+                              : `${journal.summary.substring(0, 180)}...`}
 
-                    {/* AI Summarization */}
-                    <AISummarization
-                      journalId={journal.id}
-                      description={journal.summary}
-                    />
+                            {journal.summary.length > 180 && (
+                              <button
+                                onClick={() => toggleSummary(journal.id)}
+                                className="ml-2 text-primary font-medium hover:underline focus:outline-none"
+                              >
+                                {expandedSummaries[journal.id]
+                                  ? "Read Less"
+                                  : "Read More"}
+                              </button>
+                            )}
+                          </p>
+                        </div>
 
-                    <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground mt-4">
-                      <div className="flex items-center">
-                        <span className="font-medium mr-1">Publisher:</span>{" "}
-                        {journal.publishers_name}
+                        {/* <a
+                          href={journal.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center text-blue-500 py-3 gap-2 text-sm w-fit hover:underline"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                          Visit Journal Website
+                        </a>
+                        <h1>Country : {journal.country.country}</h1>
+                        <h1>Thematic Area : {journal.thematic_area.thematic_area}</h1>
+                        <h1>Platform : {journal.platform.platform}</h1>
+                        <h1>Publisher : {journal.publishers_name}</h1>
+                        <AISummarization
+                          journalId={journal.id}
+                          description={journal.summary}
+                        /> */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-3 gap-x-6 py-4 border-y border-gray-100 mt-4">
+      <div className="flex items-center gap-2">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground w-28">Country</span>
+        <span className="text-sm font-medium text-foreground">{journal.country?.country || "Not Specified"}</span>
+      </div>
+      
+      <div className="flex items-center gap-2">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground w-28">Thematic Area</span>
+        <Badge variant="secondary" className="font-medium">
+          {journal.thematic_area?.thematic_area || "Not Specified"}
+        </Badge>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground w-28">Platform</span>
+        <span className="text-sm text-foreground">{journal.platform?.platform || "Not Specified"}</span>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground w-28">Publisher</span>
+        <span className="text-sm text-foreground italic">{journal?.publishers_name || "Not Specified"}</span>
+      </div>
+    </div>
+
+    {/* Action Links */}
+    <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+      <a
+        href={journal.link}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors group"
+      >
+        <div className="p-2 rounded-full bg-blue-50 group-hover:bg-blue-100">
+          <ExternalLink className="h-4 w-4" />
+        </div>
+        Visit Journal Website
+      </a>
+
+      {/* <AISummarization
+        journalId={journal.id}
+        description={journal.summary}
+      /> */}
+    </div>
+                      </>
+                    )}
+
+                    {activeSection === "volumes" && (
+                      <div className="space-y-4">
+                        {loadingVolumes[journal.id] ? (
+                          <div className="flex flex-col items-center justify-center py-10 text-muted-foreground">
+                            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mb-2"></div>
+                            <p className="text-sm">Loading volumes...</p>
+                          </div>
+                        ) : !journalVolumes[journal.id] ||
+                          Object.keys(journalVolumes[journal.id]).length ===
+                            0 ? (
+                          /* --- EMPTY STATE UI --- */
+                          <div className="flex flex-col items-center justify-center py-12 border-2 border-dashed rounded-lg bg-gray-50/50">
+                            <div className="bg-white p-3 rounded-full shadow-sm mb-3">
+                              <FileText className="h-8 w-8 text-muted-foreground/40" />
+                            </div>
+                            <h3 className="font-medium text-gray-900">
+                              No Volumes Found
+                            </h3>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              This journal hasn't published any archive volumes
+                              yet.
+                            </p>
+                          </div>
+                        ) : (
+                          /* --- VOLUMES LIST --- */
+                          Object.entries(journalVolumes[journal.id]).map(
+                            ([volumeName, volume]: [string, any]) => (
+                              <div
+                                key={volumeName}
+                                className="border rounded p-4 bg-gray-50"
+                              >
+                                <h3 className="font-semibold text-gray-900">
+                                  {volumeName} ({volume.year})
+                                </h3>
+                                <p className="text-sm text-muted-foreground mb-2">
+                                  Issue {volume.issue_number}
+                                </p>
+                                <ul className="space-y-2 border-t pt-2 mt-2">
+                                  {volume.articles.map((article: any) => (
+                                    <li
+                                      key={article.id}
+                                      className="text-sm flex flex-col gap-0.5"
+                                    >
+                                      <a
+                                        href={article.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-blue-600 hover:underline font-medium flex items-center gap-1"
+                                      >
+                                        {article.title}
+                                        <ExternalLink className="h-3 w-3" />
+                                      </a>
+                                      <span className="text-muted-foreground text-xs">
+                                        {article.authors} |{" "}
+                                        {article.publication_date}
+                                      </span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            ),
+                          )
+                        )}
                       </div>
-                      <div className="flex items-center">
-                        <span className="font-medium mr-1">Country:</span>{" "}
-                        {/* {journal.country.country} */}
+                    )}
+
+                    {activeSection === "citations" && (
+                      <div>
+                        <h3 className="font-semibold mb-2">Citations</h3>
+                        <p className="text-muted-foreground">
+                          Citation info for this journal.
+                        </p>
                       </div>
-                      {journal.issn_number && (
-                        <div className="flex items-center">
-                          <span className="font-medium mr-1">ISSN:</span>{" "}
-                          {journal.issn_number}
-                        </div>
-                      )}
-                      {journal.thematic_area && (
-                        <div className="flex items-center">
-                          <span className="font-medium mr-1">Field:</span>{" "}
-                          {journal.thematic_area.thematic_area}
-                        </div>
-                      )}
-                      {/* {journal.&& (
-                        <div className="flex items-center">
-                          <span className="font-medium mr-1">Citations:</span>{" "}
-                          {journal.citationCount.toLocaleString()}
-                        </div>
-                      )} */}
-                    </div>
+                    )}
                   </div>
 
                   <div className="flex flex-col gap-3">
                     <div className="flex flex-row md:flex-col flex-warp  gap-2">
                       <Button
                         className="w-full"
-                        onClick={() => handleViewDetails(journal)}
+                        variant={
+                          activeSection === "details" ? "default" : "outline"
+                        }
+                        onClick={() =>
+                          setActiveSections((prev) => ({
+                            ...prev,
+                            [journal.id]: "details",
+                          }))
+                        }
                       >
                         <BookOpen className="h-4 w-4 mr-2" />
                         <span className="max-[450px]:hidden inline">
@@ -174,18 +367,17 @@ export default function JournalList({
                         </span>
                       </Button>
                       <Button
-                        variant="outline"
                         className="w-full"
+                        variant={
+                          activeSection === "volumes" ? "default" : "outline"
+                        }
                         onClick={() => {
-                          handleViewDetails(journal);
-                          // Set the active tab to volumes after opening the dialog
-                          setTimeout(() => {
-                            const volumesTab =
-                              document.querySelector('[value="volumes"]');
-                            if (volumesTab) {
-                              (volumesTab as HTMLElement).click();
-                            }
-                          }, 100);
+                          setActiveSections((prev) => ({
+                            ...prev,
+                            [journal.id]: "volumes",
+                          }));
+                          // Start fetching as soon as the user clicks the tab
+                          fetchJournalVolumes(journal.id);
                         }}
                       >
                         <FileText className="h-4 w-4 mr-2" />
@@ -193,10 +385,18 @@ export default function JournalList({
                           Volumes
                         </span>
                       </Button>
+
                       <Button
-                        variant="outline"
                         className="w-full"
-                        onClick={() => handleViewCitations(journal)}
+                        variant={
+                          activeSection === "citations" ? "default" : "outline"
+                        }
+                        onClick={() =>
+                          setActiveSections((prev) => ({
+                            ...prev,
+                            [journal.id]: "citations",
+                          }))
+                        }
                       >
                         <Quote className="h-4 w-4 mr-2" />
                         <span className="max-[450px]:hidden inline">
@@ -237,7 +437,6 @@ export default function JournalList({
               Previous
             </Button>
 
-            {/* First two pages */}
             {[1, 2].map((page) => {
               if (page <= Math.max(totalPages, 3)) {
                 return (
@@ -257,10 +456,8 @@ export default function JournalList({
               return null;
             })}
 
-            {/* Ellipsis (always shown for demo) */}
             <span className="px-2 text-muted-foreground">...</span>
 
-            {/* Last page (if not already shown) */}
             <Button
               variant={
                 currentPage === Math.max(totalPages, 3) ? "default" : "outline"
@@ -289,21 +486,6 @@ export default function JournalList({
             </Button>
           </div>
         </div>
-      )}
-
-      {selectedJournal && (
-        <>
-          <JournalDetailsDialog
-            journal={selectedJournal}
-            open={showDetails}
-            onOpenChange={setShowDetails}
-          />
-          <CitationsDialog
-            journal={selectedJournal}
-            open={showCitations}
-            onOpenChange={setShowCitations}
-          />
-        </>
       )}
     </div>
   );
