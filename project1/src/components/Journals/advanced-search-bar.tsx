@@ -21,6 +21,9 @@ import AISuggestedFilters from "./ai-features/ai-suggested-filters";
 import JournalList from "./journal-list";
 import { Journal } from "@/data/journalData";
 import { API_ENDPOINTS } from "././lib/config";
+
+import { useSearchParams } from "react-router-dom";
+
 interface Filter {
   id: string;
   category: string;
@@ -53,7 +56,12 @@ export default function AdvancedSearchBar({
   onAISearchClick,
 }: JournalSearchProps) {
   const [searchTypeState, setSearchTypeState] = useState(searchType);
-  const [searchQuery, setSearchQuery] = useState(initialQuery);
+
+  const [searchQuery, setSearchQuery] = useState(() => {
+    return (
+      new URLSearchParams(window.location.search).get("query") || initialQuery
+    );
+  });
   const [isLoading, setIsLoading] = useState(false);
   const [showSubmitDialog, setShowSubmitDialog] = useState(false);
   const [journals, setJournals] = useState<Journal[]>([]);
@@ -71,26 +79,59 @@ export default function AdvancedSearchBar({
   const [totalPages, setTotalPages] = useState(1);
   const itemsPerPage = 10;
 
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // REPLACE with (no change, this is already correct — just confirm it stays as []):
   useEffect(() => {
-    setSearchQuery(initialQuery);
-  }, [initialQuery]);
+    const query = searchParams.get("query") || "";
+    const page = Number(searchParams.get("page") || 1);
+
+    setSearchQuery(query);
+    setCurrentPage(page);
+
+    const filters: Filter[] = [];
+    searchParams.forEach((value, key) => {
+      if (!["query", "page", "limit"].includes(key)) {
+        filters.push({
+          id: `${key}-${value}`,
+          category: key,
+          value,
+          label: value,
+        });
+      }
+    });
+
+    setActiveFilters(filters);
+  }, [searchParams]); // ← runs once on mount, reads URL into activeFilters
 
   useEffect(() => {
-    const loadRecommendedJournals = async () => {
-      setIsLoading(true);
-      try {
-        const data = await fetchRecommendedJournals(currentPage, itemsPerPage);
-        setRecommendedJournals(data.results);
-        setTotalResults(data.total);
-        setTotalPages(Math.ceil(data.total / itemsPerPage));
-      } catch (error) {
-        console.error("Failed to fetch recommended journals:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    loadRecommendedJournals();
-  }, [currentPage]);
+    const params = new URLSearchParams();
+
+    if (searchQuery) params.set("query", searchQuery);
+    console.log("params:- ", params);
+    params.set("page", currentPage.toString());
+
+    activeFilters.forEach((f) => {
+      params.append(f.category, f.value);
+    });
+
+    setSearchParams(params);
+  }, [searchQuery, activeFilters, currentPage,searchParams]);
+
+  // useEffect(() => {
+  //   const loadRecommendedJournals = async () => {
+  //     setIsLoading(true);
+  //     try {
+  //       const data = await fetchRecommendedJournals(1, itemsPerPage);
+  //       setRecommendedJournals(data.results);
+  //     } catch (error) {
+  //       console.error("Failed to fetch recommended journals:", error);
+  //     } finally {
+  //       setIsLoading(false);
+  //     }
+  //   };
+  //   loadRecommendedJournals();
+  // }, [searchParams]); // ← only on mount, never overwrites totalPages again
 
   // https://backend.afrikajournals.org/journal_api/journals/search/?page=${page}&limit=100
   const fetchFilterOptions = async () => {
@@ -135,7 +176,7 @@ export default function AdvancedSearchBar({
       const toOptions = (map: Map<string, number>) =>
         Array.from(map.entries())
           .map(([key, count]) => ({
-            value: key.toLowerCase().replace(/\s+/g, "-"),
+            value: key, // ✅ was: key.toLowerCase().replace(/\s+/g, "-")
             label: key,
             count,
           }))
@@ -166,7 +207,7 @@ export default function AdvancedSearchBar({
           category: "country",
           options: [
             { value: "nigeria", label: "Nigeria" },
-            { value: "south-africa", label: "South Africa" },
+            { value: "south africa", label: "South Africa" },
             { value: "kenya", label: "Kenya" },
             { value: "ghana", label: "Ghana" },
             { value: "egypt", label: "Egypt" },
@@ -204,7 +245,7 @@ export default function AdvancedSearchBar({
     if (isFilterPopoverOpen && filterOptions.length === 0) {
       fetchFilterOptions();
     }
-  }, [isFilterPopoverOpen, filterOptions.length]);
+  }, [isFilterPopoverOpen, filterOptions.length,searchParams]);
 
   useEffect(() => {
     const searchJournals = async () => {
@@ -226,12 +267,26 @@ export default function AdvancedSearchBar({
       }
     };
 
+    const loadFresh = async () => {
+      setIsLoading(true);
+      try {
+        const data = await fetchRecommendedJournals(currentPage, itemsPerPage);
+        setJournals(data.results);
+        setTotalResults(data.total);
+        setTotalPages(Math.ceil(data.total / itemsPerPage));
+      } catch (error) {
+        console.error("Failed to fetch recommended journals:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
     if (!debouncedSearchQuery && activeFilters.length === 0) {
-      setJournals(recommendedJournals);
+      loadFresh(); // ← always re-fetches with correct page, sets correct totalPages
     } else {
       searchJournals();
     }
-  }, [debouncedSearchQuery, activeFilters, currentPage, recommendedJournals]);
+  }, [debouncedSearchQuery, activeFilters, currentPage,searchParams]); // ← removed recommendedJournals dependency
 
   const toggleCategoryExpansion = (category: string) => {
     setExpandedCategories((prev) => {
@@ -257,11 +312,20 @@ export default function AdvancedSearchBar({
 
   const handleFilterOptionToggle = (category: string, option: FilterOption) => {
     const id = `${category}-${option.value}`;
-    setActiveFilters((prev) =>
-      prev.some((f) => f.id === id)
-        ? prev.filter((f) => f.id !== id)
-        : [...prev, { id, category, value: option.value, label: option.label }],
-    );
+    setActiveFilters((prev) => {
+      const isAlreadySelected = prev.some((f) => f.id === id);
+      if (isAlreadySelected) {
+        // Deselect if clicking the same option
+        return prev.filter((f) => f.id !== id);
+      }
+      // Remove any existing filter in the same category, then add new one
+      const withoutCategory = prev.filter((f) => f.category !== category);
+      return [
+        ...withoutCategory,
+        { id, category, value: option.value, label: option.label },
+      ];
+    });
+    setCurrentPage(1);
   };
 
   const handleApplySuggestedFilter = (filter: {
@@ -344,7 +408,12 @@ export default function AdvancedSearchBar({
                   className="h-12 pl-10 min-w-40 rounded-md text-base"
                   placeholder="Search by keywords or journal title..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  // onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setSearchQuery(value);
+                    setCurrentPage(1);
+                  }}
                 />
                 <Search className="absolute left-3 top-3.5 h-5 w-5 text-muted-foreground" />
               </div>
@@ -382,7 +451,11 @@ export default function AdvancedSearchBar({
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => setActiveFilters([])}
+                            // onClick={() => setActiveFilters([])}
+                            onClick={() => {
+                              setActiveFilters([]);
+                              setCurrentPage(1);
+                            }}
                             className="text-destructive"
                           >
                             Clear All
@@ -404,13 +477,14 @@ export default function AdvancedSearchBar({
                                 {f.label || f.value}
                                 <X
                                   className="h-3 w-3 cursor-pointer hover:text-destructive"
-                                  onClick={() =>
+                                  onClick={() => {
                                     setActiveFilters(
                                       activeFilters.filter(
                                         (af) => af.id !== f.id,
                                       ),
-                                    )
-                                  }
+                                    );
+                                    setCurrentPage(1);
+                                  }}
                                 />
                               </Badge>
                             ))}

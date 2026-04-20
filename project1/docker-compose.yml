@@ -6,6 +6,41 @@
 #       - "3000:80"
 #     restart: always
 
+##############################################################################################################
+# version: '3.8'
+
+# services:
+#   web:
+#     build: .
+#     ports:
+#       - "3000:3000"
+#     restart: always
+#     volumes:
+#       - .:/app
+#       - /app/node_modules
+#     environment:
+#       - WATCHPACK_POLLING=true
+#       - CHOKIDAR_USEPOLLING=true
+#     stdin_open: true
+#     tty: true
+################################################################################################################
+
+
+# version: '3.8'
+
+# services:
+#   web:
+#     build: 
+#       context: .
+#       # This ensures it uses your new multi-stage Dockerfile
+#     ports:
+#       - "3000:3000"
+#     restart: always
+#     # REMOVED: volumes (We want to use the code baked into the image, not local files)
+#     # REMOVED: polling environments (Static builds don't need to watch for changes)
+#     # REMOVED: stdin_open and tty (Not needed for a background server)
+
+
 
 version: '3.8'
 
@@ -15,11 +50,3 @@ services:
     ports:
       - "3000:3000"
     restart: always
-    volumes:
-      - .:/app
-      - /app/node_modules
-    environment:
-      - WATCHPACK_POLLING=true
-      - CHOKIDAR_USEPOLLING=true
-    stdin_open: true
-    tty: true

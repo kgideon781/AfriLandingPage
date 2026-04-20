@@ -252,7 +252,8 @@ export default function JournalList({
     {/* Action Links */}
     <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
       <a
-        href={journal.link}
+        // href={journal.link}
+        href={journal.link?.split(",")[0].trim()}
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors group"

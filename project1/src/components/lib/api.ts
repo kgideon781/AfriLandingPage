@@ -14,19 +14,71 @@ interface Filter {
   category: string;
   value: string;
 }
+////////////////////////////////////////////////
+function buildSearchParams(
+  query: string,
+  page: number,
+  limit: number,
+  filters: Filter[]
+) {
+  const params = new URLSearchParams();
 
-// Fetch journals based on search query and filters
+  if (query) params.append("query", query);
+  if (page) params.append("page", page.toString());
+  if (limit) params.append("page_size", limit.toString());
+
+  filters.forEach((f) => {
+    params.append(f.category, f.value);
+  });
+
+  return params;
+}
+//////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+// export async function fetchJournals(
+//   query = "",
+//   page = 1,
+//   limit = 10,
+//   filters: Filter[] = []
+// ) {
+//   try {
+//     const params = buildSearchParams(query, page, limit, filters);
+
+//     const response = await fetch(
+//       `${BASE_URL}/journal_api/journals/search/?${params.toString()}`
+//     );
+
+//     if (!response.ok) throw new Error(`API error: ${response.status}`);
+
+//     const data = await response.json();
+
+//     return {
+//       results: data.results,
+//       total: data.count,
+//       next: data.next,
+//       previous: data.previous,
+//     };
+//   } catch (error) {
+//     console.error("Failed to fetch journals:", error);
+//     return { results: [], total: 0, next: null, previous: null };
+//   }
+// }
 export async function fetchJournals(
   query = "",
   page = 1,
   limit = 10,
   filters: Filter[] = []
 ) {
-  // https://backend.afrikajournals.org/journal_api/journals/search/?query=${query}&page=${page}&page_size=${limit}
   try {
-    const response = await fetch(
-      `${BASE_URL}/journal_api/journals/search/?query=${query}&page=${page}&page_size=${limit}`
-    );
+    const params = buildSearchParams(query, page, limit, filters);
+
+    const url = `${BASE_URL}/journal_api/journals/search/?${params.toString()}`;
+
+    console.log("Generated Search URL:", url);  // 👈 ADD THIS
+
+    const response = await fetch(url);
 
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -35,21 +87,53 @@ export async function fetchJournals(
     const data = await response.json();
 
     return {
-      results: data.results, // Journals for the current page
-      total: data.count, // Total number of journals
-      next: data.next, // URL for the next page
-      previous: data.previous, // URL for the previous page
+      results: data.results,
+      total: data.count,
+      next: data.next,
+      previous: data.previous,
     };
   } catch (error) {
     console.error("Failed to fetch journals:", error);
-    return {
-      results: [],
-      total: 0,
-      next: null,
-      previous: null,
-    };
+    return { results: [], total: 0, next: null, previous: null };
   }
 }
+
+
+// Fetch journals based on search query and filters
+// export async function fetchJournals(
+//   query = "",
+//   page = 1,
+//   limit = 10,
+//   filters: Filter[] = []
+// ) {
+//   // https://backend.afrikajournals.org/journal_api/journals/search/?query=${query}&page=${page}&page_size=${limit}
+//   try {
+//     const response = await fetch(
+//       `${BASE_URL}/journal_api/journals/search/?query=${query}&page=${page}&page_size=${limit}`
+//     );
+
+//     if (!response.ok) {
+//       throw new Error(`API error: ${response.status}`);
+//     }
+
+//     const data = await response.json();
+
+//     return {
+//       results: data.results, // Journals for the current page
+//       total: data.count, // Total number of journals
+//       next: data.next, // URL for the next page
+//       previous: data.previous, // URL for the previous page
+//     };
+//   } catch (error) {
+//     console.error("Failed to fetch journals:", error);
+//     return {
+//       results: [],
+//       total: 0,
+//       next: null,
+//       previous: null,
+//     };
+//   }
+// }
 
 // Fetch AI-recommended journals
 export async function fetchRecommendedJournals(page = 1, limit = 10) {
