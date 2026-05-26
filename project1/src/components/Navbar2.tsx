@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Menu } from "@headlessui/react";
-import { Search, Globe, X, MenuIcon } from "lucide-react";
+import { Search, Globe, X, MenuIcon,Languages } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 const Navbar: React.FC = () => {
@@ -73,10 +73,12 @@ const Navbar: React.FC = () => {
 
       <div className="hidden md:flex items-center space-x-10">
         {[
+          "Journal Explorer",
           "Journals",
           "Articles",
-          "Conferences",
-          "News & Funding",
+          // "Conferences",
+          // "News & Funding",
+          "About",
           "Testimonials",
           "FAQ",
         ].map((item) => (
@@ -181,10 +183,11 @@ const Navbar: React.FC = () => {
             {mobileMenuOpen && (
         <div className="absolute top-full left-0 w-full bg-primary-600 flex flex-col items-center py-6 space-y-6 md:hidden">
           {[
+            "Journal Explorer",
             "Journals",
             "Articles",
-            "Conferences",
-            "News & Funding",
+            // "Conferences",
+            // "News & Funding",
             "Testimonials",
             "FAQ",
           ].map((item) => (

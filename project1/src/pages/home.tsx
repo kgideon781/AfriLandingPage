@@ -95,7 +95,7 @@ function Home() {
         <Hero />
 
         {/* Worldmap and Stats Section */}
-        <div className="flex flex-col lg:flex-row items-center justify-between px-6 lg:px-12 gap-4">
+        {/* <div className="flex flex-col lg:flex-row items-center justify-between px-6 lg:px-12 gap-4">
           <div className="w-full lg:w-2/3">
             <Worldmap
               onCountryClick={(country) =>
@@ -107,16 +107,33 @@ function Home() {
           <div className="w-full lg:w-1/3">
             <Stats />
           </div>
-        </div>
+        </div> */}
+        {/* Worldmap and Stats Section */}
+        <section id="journalexplorer">
+          <div className="flex flex-col lg:flex-row items-start justify-between px-6 lg:px-12 gap-6">
+            <div className="w-full lg:w-3/4">
+              <Worldmap
+                onCountryClick={(country) =>
+                  navigate(`/journals?country=${encodeURIComponent(country)}`)
+                }
+              />
+            </div>
 
-        <About />
+            <div className="w-full lg:w-1/4 lg:pt-24">
+              <Stats />
+            </div>
+          </div>
+        </section>
+        <section id="about">
+          <About />
+        </section>
         <section id="journals">
           <JournalSection />
         </section>
-        <section id="conferences">
+        {/* <section id="conferences">
           <ConferenceSection />
         </section>
-        <ReportsSection />
+        <ReportsSection /> */}
         <Testimonials />
         <FAQ />
       </main>

@@ -176,9 +176,16 @@ const About = () => {
             Join thousands of researchers and institutions who are already part
             of our growing academic community.
           </p>
-          <button className="bg-primary-600 text-white px-8 py-3 rounded-md hover:bg-yellow-300 transition-colors">
-            Submit Your Research
-          </button>
+          {/* <button className="bg-primary-600 text-white px-8 py-3 rounded-md hover:bg-yellow-300 transition-colors">
+            Submit Your Manuscripts
+          </button> */}
+
+          <button
+  className="bg-primary-600 text-white px-8 py-3 rounded-md hover:bg-yellow-300 transition-colors"
+  onClick={() => window.open("https://dashboard.afrikajournals.org", "_blank")}
+>
+  Submit Your Manuscripts
+</button>
         </div>
       </div>
     </div>
