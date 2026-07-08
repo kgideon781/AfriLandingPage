@@ -345,11 +345,10 @@ const Worldmap: React.FC<WorldmapProps> = ({ onCountryClick }) => {
   useEffect(() => {
     const compute = () => {
       const w = containerRef.current?.offsetWidth || window.innerWidth;
-      if (w < 640) {
-        setMapScale(Math.max(w * 1.4, 500));
-      } else {
-        setMapScale(Math.max(w * 0.62, 500));
-      }
+      // Empirical scale for geoAzimuthalEqualArea centered on Africa: earlier
+      // values overflowed the container on mobile (1.4x) and desktop (0.62x).
+      const scale = w < 640 ? w * 0.9 : w * 0.55;
+      setMapScale(Math.max(scale, 350));
     };
     compute();
     window.addEventListener("resize", compute);

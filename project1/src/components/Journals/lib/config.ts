@@ -2,7 +2,7 @@
 
 // Change this one line to update the URL everywhere in your app
 
-export const BASE_URL = "http://localhost:8000"; 
+export const BASE_URL = "http://10.176.203.209:8000"; 
 // export const BASE_URL = "https://backend.afrikajournals.org"; 
 // Example of how you might structure endpoints
 export const API_ENDPOINTS = {
