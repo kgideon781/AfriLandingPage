@@ -344,11 +344,15 @@ const Worldmap: React.FC<WorldmapProps> = ({ onCountryClick }) => {
 
   useEffect(() => {
     const compute = () => {
-      const w = containerRef.current?.offsetWidth || window.innerWidth;
-      // Empirical scale for geoAzimuthalEqualArea centered on Africa: earlier
-      // values overflowed the container on mobile (1.4x) and desktop (0.62x).
-      const scale = w < 640 ? w * 0.9 : w * 0.55;
-      setMapScale(Math.max(scale, 350));
+      const el = containerRef.current;
+      if (!el) return;
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      // Africa fits in ~1.31 rad wide x 1.26 rad tall in geoAzimuthalEqualArea
+      // centered at [17, 0]. Scale = min(w/1.31, h/1.26) is the exact fit;
+      // 0.85 leaves 15%% padding around the continent.
+      const fitScale = Math.min(w / 1.31, h / 1.26) * 0.85;
+      setMapScale(Math.max(fitScale, 250));
     };
     compute();
     window.addEventListener("resize", compute);
