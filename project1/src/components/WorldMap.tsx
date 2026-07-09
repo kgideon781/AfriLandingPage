@@ -320,11 +320,22 @@ const Worldmap: React.FC<WorldmapProps> = ({ onCountryClick }) => {
   });
   const [journalCounts, setJournalCounts] = useState<Record<string, number>>({});
   const containerRef = useRef<HTMLDivElement>(null);
-  const [mapScale, setMapScale] = useState(() => {
-    const w = window.innerWidth;
-    if (w < 640) return Math.max(w * 1.4, 500);
-    return Math.max(w * 0.62, 500);
-  });
+  const [mapScale, setMapScale] = useState(420);
+
+  // Responsive projection scale — mobile needs a larger scale so Africa dominates
+  // the narrow viewport; desktop needs a smaller scale so Africa fits without
+  // edges clipping into the container border.
+  useEffect(() => {
+    const compute = () => {
+      const w = containerRef.current?.offsetWidth || window.innerWidth;
+      if (w < 640) setMapScale(w * 1.3);
+      else if (w < 1024) setMapScale(w * 0.85);
+      else setMapScale(w * 0.78);
+    };
+    compute();
+    window.addEventListener("resize", compute);
+    return () => window.removeEventListener("resize", compute);
+  }, []);
 
   // Fetch journal counts — map shows immediately, colors fill in when data arrives
   useEffect(() => {
@@ -340,20 +351,6 @@ const Worldmap: React.FC<WorldmapProps> = ({ onCountryClick }) => {
         setJournalCounts(map);
       })
       .catch(console.error);
-  }, []);
-
-  useEffect(() => {
-    const compute = () => {
-      const w = containerRef.current?.offsetWidth || window.innerWidth;
-      if (w < 640) {
-        setMapScale(Math.max(w * 1.4, 500));
-      } else {
-        setMapScale(Math.max(w * 0.62, 500));
-      }
-    };
-    compute();
-    window.addEventListener("resize", compute);
-    return () => window.removeEventListener("resize", compute);
   }, []);
 
   return (
@@ -424,12 +421,13 @@ const Worldmap: React.FC<WorldmapProps> = ({ onCountryClick }) => {
         whileInView={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.7, delay: 0.2 }}
         viewport={{ once: true }}
-        className="w-full z-10"
-        style={{ height: "clamp(600px, 150vw, 900px)" }}
+        className="w-full z-10 mx-auto aspect-square max-w-[380px] sm:max-w-[560px] lg:max-w-[680px]"
       >
         <ComposableMap
+          width={800}
+          height={800}
           projection="geoAzimuthalEqualArea"
-          projectionConfig={{ scale: mapScale, center: [17, 0] }}
+          projectionConfig={{ scale: mapScale, center: [17, 2] }}
           style={{ width: "100%", height: "100%" }}
           className="touch-none outline-none"
         >
