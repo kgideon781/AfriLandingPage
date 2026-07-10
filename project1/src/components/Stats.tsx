@@ -10,16 +10,21 @@ import {
 import { API_ENDPOINTS } from "@/components/Journals/lib/config";
 
 /**
- * Live counts fetched from the backend. The previous version hardcoded
- * eight numbers in a static array (`2004 Journals`, `14753 Articles`, …)
- * which drifted the moment the catalogue was updated. We now fetch all
- * six on mount and count up to whatever the API reports.
+ * Live counts fetched from the backend. Six cards drive off six
+ * endpoints; whichever resolves first is shown first.
+ *
+ * The previous version seeded each card with a hardcoded fallback
+ * (2000, 14000, …) which meant the count-up animation ran to the
+ * fallback and *then* snapped to the real number — the user saw
+ * `2000 → 2005` on every page load. Fixed here by holding a
+ * shimmer skeleton until the fetch actually resolves; the count-up
+ * animation only fires once, against the real value. Fallback is
+ * used only on genuine fetch failure.
  *
  * Two cards from the old layout are gone: "Abstracts" and "Publishers".
  * The backend exposes no dedicated count endpoint for either, and the
  * obvious filter params (`abstract__isnull=false`, `has_abstract=true`)
- * are silently ignored — the same 14 754 comes back regardless. Rather
- * than displaying a made-up number I'd rather show one less card.
+ * are silently ignored — the same 14 754 comes back regardless.
  */
 
 interface StatCardConfig {
@@ -29,13 +34,18 @@ interface StatCardConfig {
   fallback: number;
 }
 
+interface StatEntry {
+  value: number;
+  isReal: boolean;
+}
+
 interface StatValues {
-  journals: number | null;
-  articles: number | null;
-  countries: number | null;
-  languages: number | null;
-  thematicAreas: number | null;
-  volumes: number | null;
+  journals: StatEntry | null;
+  articles: StatEntry | null;
+  countries: StatEntry | null;
+  languages: StatEntry | null;
+  thematicAreas: StatEntry | null;
+  volumes: StatEntry | null;
 }
 
 const CARDS: StatCardConfig[] = [
@@ -78,9 +88,9 @@ const Stats: React.FC = () => {
     return () => observer.disconnect();
   }, []);
 
-  // Fetch six live counts in parallel. Any single failure just leaves that
-  // field null — the Counter will fall back to a safe hardcoded value so a
-  // partial outage doesn't blank the whole strip.
+  // Fetch six live counts. Any single failure leaves that card in
+  // fallback territory (marked isReal=false) so it still shows a
+  // sensible number instead of a permanent shimmer.
   useEffect(() => {
     let cancelled = false;
 
@@ -94,9 +104,6 @@ const Stats: React.FC = () => {
       }
     };
 
-    // Dedupe list responses by trimmed name — the raw backend data has
-    // whitespace duplicates ("Kenya" vs "Kenya ") that would inflate the
-    // count if we just used `.length`.
     const uniqueByTrimmed = (
       rows: Array<Record<string, unknown>> | null,
       field: string,
@@ -112,6 +119,14 @@ const Stats: React.FC = () => {
       return seen.size;
     };
 
+    const toEntry = (
+      real: number | null | undefined,
+      fallback: number,
+    ): StatEntry =>
+      typeof real === "number"
+        ? { value: real, isReal: true }
+        : { value: fallback, isReal: false };
+
     (async () => {
       const [journalsRes, articlesRes, countries, languages, themes, volumes] =
         await Promise.all([
@@ -124,13 +139,27 @@ const Stats: React.FC = () => {
         ]);
 
       if (cancelled) return;
+
+      const byKey: Record<keyof StatValues, number> = {
+        journals: 2000,
+        articles: 14000,
+        countries: 40,
+        languages: 60,
+        thematicAreas: 350,
+        volumes: 7000,
+      };
+      for (const card of CARDS) byKey[card.key] = card.fallback;
+
       setValues({
-        journals: journalsRes?.count ?? null,
-        articles: articlesRes?.count ?? null,
-        countries: uniqueByTrimmed(countries, "country"),
-        languages: uniqueByTrimmed(languages, "language"),
-        thematicAreas: uniqueByTrimmed(themes, "thematic_area"),
-        volumes: Array.isArray(volumes) ? volumes.length : null,
+        journals: toEntry(journalsRes?.count, byKey.journals),
+        articles: toEntry(articlesRes?.count, byKey.articles),
+        countries: toEntry(uniqueByTrimmed(countries, "country"), byKey.countries),
+        languages: toEntry(uniqueByTrimmed(languages, "language"), byKey.languages),
+        thematicAreas: toEntry(uniqueByTrimmed(themes, "thematic_area"), byKey.thematicAreas),
+        volumes: toEntry(
+          Array.isArray(volumes) ? volumes.length : null,
+          byKey.volumes,
+        ),
       });
     })();
 
@@ -142,8 +171,8 @@ const Stats: React.FC = () => {
   return (
     <section className="py-4">
       <div className="grid grid-cols-2 gap-3">
-        {CARDS.map(({ key, icon, label, fallback }, i) => {
-          const value = values[key] ?? fallback;
+        {CARDS.map(({ key, icon, label }, i) => {
+          const entry = values[key];
           const id = String(i + 1);
           return (
             <div
@@ -154,7 +183,11 @@ const Stats: React.FC = () => {
               }`}
             >
               <div className="text-brand mb-1">{icon}</div>
-              <Counter endValue={value} />
+              {entry === null ? (
+                <div className="mb-1 h-8 w-16 animate-pulse rounded bg-muted" />
+              ) : (
+                <Counter endValue={entry.value} />
+              )}
               <p className="mt-0.5 text-xs font-medium text-muted-foreground">
                 {label}
               </p>
@@ -170,21 +203,17 @@ interface CounterProps {
   endValue: number;
 }
 
+/**
+ * Counts up to `endValue` once, when it first scrolls into view. Ignores
+ * subsequent endValue changes (won't re-animate) — but this component is
+ * unmounted-and-remounted by the parent when the fetch resolves (because
+ * the previous state was a shimmer div, not a Counter), so the animation
+ * runs exactly once against the real value.
+ */
 const Counter: React.FC<CounterProps> = ({ endValue }) => {
   const [count, setCount] = useState<number>(0);
   const ref = useRef<HTMLHeadingElement>(null);
   const hasStartedRef = useRef(false);
-  const lastEndValueRef = useRef<number>(endValue);
-
-  // If endValue arrives (or updates) after the animation already fired, jump
-  // straight to the new number rather than replaying — otherwise every
-  // fetch response would restart the animation and the strip would flicker.
-  useEffect(() => {
-    if (hasStartedRef.current && endValue !== lastEndValueRef.current) {
-      lastEndValueRef.current = endValue;
-      setCount(endValue);
-    }
-  }, [endValue]);
 
   useEffect(() => {
     const el = ref.current;
@@ -194,7 +223,6 @@ const Counter: React.FC<CounterProps> = ({ endValue }) => {
       ([entry]) => {
         if (!entry.isIntersecting || hasStartedRef.current) return;
         hasStartedRef.current = true;
-        lastEndValueRef.current = endValue;
 
         const duration = 1000;
         const stepTime = 16;
@@ -219,7 +247,11 @@ const Counter: React.FC<CounterProps> = ({ endValue }) => {
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [endValue]);
+    // Intentionally do not re-run on endValue change — the parent already
+    // remounts us on real-data arrival, so the initial endValue is always
+    // the correct target.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <h2 ref={ref} className="text-2xl font-bold text-foreground">

@@ -59,6 +59,12 @@ const Navbar: React.FC = () => {
     setMobileMenuOpen(false);
   };
 
+  // At the top of the home page the navbar sits over the dark hero video,
+  // so dark ink is invisible — use light text there. On every other page,
+  // and once the user has scrolled past the glass-bar threshold, we're on
+  // the light off-white canvas so dark ink reads properly.
+  const overDarkHero = atTop && !mobileMenuOpen && location.pathname === "/";
+
   return (
     <nav
       id="navbarTop"
@@ -89,17 +95,27 @@ const Navbar: React.FC = () => {
             <button
               key={item.target}
               onClick={() => handleNavigation(item.target)}
-              className="group relative rounded-full px-4 py-2 text-sm font-medium text-foreground/80 transition hover:bg-brand/10 hover:text-brand"
+              className={`group relative rounded-full px-4 py-2 text-sm font-medium transition hover:bg-brand/10 hover:text-brand ${
+                overDarkHero ? "text-white/90" : "text-foreground/80"
+              }`}
             >
               {item.label}
               <span className="pointer-events-none absolute inset-x-4 -bottom-0.5 h-0.5 origin-center scale-x-0 rounded-full bg-brand transition-transform duration-200 group-hover:scale-x-100" />
             </button>
           ))}
 
-          <div className="mx-2 h-6 w-px bg-border" />
+          <div
+            className={`mx-2 h-6 w-px ${overDarkHero ? "bg-white/30" : "bg-border"}`}
+          />
 
           <Menu as="div" className="relative">
-            <Menu.Button className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/60 bg-card/60 text-foreground/80 hover:border-brand/40 hover:text-brand">
+            <Menu.Button
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition hover:border-brand/40 hover:text-brand ${
+                overDarkHero
+                  ? "border border-white/30 bg-white/10 text-white/90 backdrop-blur-sm"
+                  : "border border-border/60 bg-card/60 text-foreground/80"
+              }`}
+            >
               <Languages className="h-4 w-4" />
             </Menu.Button>
             <Menu.Items className="absolute right-0 mt-2 w-40 overflow-hidden rounded-lg border border-border/60 bg-popover text-popover-foreground shadow-xl">
@@ -124,7 +140,11 @@ const Navbar: React.FC = () => {
             href="https://dashboard.afrikajournals.org/sign-in"
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-2 rounded-full border border-brand/40 bg-brand/10 px-4 py-2 text-sm font-semibold text-brand transition hover:bg-brand hover:text-brand-foreground"
+            className={`ml-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
+              overDarkHero
+                ? "bg-brand text-brand-foreground hover:bg-brand/90"
+                : "border border-brand/40 bg-brand/10 text-brand hover:bg-brand hover:text-brand-foreground"
+            }`}
           >
             Sign in
           </a>
@@ -134,7 +154,13 @@ const Navbar: React.FC = () => {
         <div className="flex items-center gap-2 md:hidden">
           {!mobileMenuOpen && (
             <Menu as="div" className="relative">
-              <Menu.Button className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/60 bg-card/60 text-foreground/80">
+              <Menu.Button
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition ${
+                  overDarkHero
+                    ? "border border-white/30 bg-white/10 text-white/90 backdrop-blur-sm"
+                    : "border border-border/60 bg-card/60 text-foreground/80"
+                }`}
+              >
                 <Languages className="h-4 w-4" />
               </Menu.Button>
               <Menu.Items className="absolute right-0 mt-2 w-40 overflow-hidden rounded-lg border border-border/60 bg-popover text-popover-foreground shadow-xl">
@@ -159,7 +185,11 @@ const Navbar: React.FC = () => {
           )}
           <button
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/60 bg-card/60 text-foreground/80"
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition ${
+              overDarkHero
+                ? "border border-white/30 bg-white/10 text-white/90 backdrop-blur-sm"
+                : "border border-border/60 bg-card/60 text-foreground/80"
+            }`}
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? (
