@@ -1,19 +1,21 @@
-import { useTranslation } from "react-i18next";
-import { BookOpen, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Footer = () => {
-  const { t } = useTranslation();
-
   const navigation = {
-    pages: [
-      { name: "Home", href: "#" },
-      { name: "About", href: "#about" },
-      { name: "FAQ", href: "#faq" },
+    explore: [
+      { name: "Journals", href: "/journals" },
+      { name: "Articles", href: "/articles" },
+      { name: "About", href: "/#about" },
+      { name: "FAQ", href: "/#faq" },
     ],
-    utility: [
-      { name: "Signup", href: "#" },
-      { name: "Login", href: "#" },
-      { name: "Password Reset", href: "#" },
+    account: [
+      { name: "Sign up", href: "https://dashboard.afrikajournals.org/sign-up" },
+      { name: "Log in", href: "https://dashboard.afrikajournals.org/sign-in" },
+      {
+        name: "Submit manuscript",
+        href: "https://dashboard.afrikajournals.org",
+      },
     ],
     resources: [
       { name: "Support", href: "#" },
@@ -24,41 +26,83 @@ const Footer = () => {
   };
 
   return (
-    <footer className="bg-primary-500/5 text-black">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
-          {/* Brand Section */}
-          <div>
-            <div className="flex items-center justify-center md:justify-start space-x-2 mb-4">
-              <BookOpen className="h-8 w-8" />
-              <span className="text-black text-xl font-bold">Afrika Journals</span>
+    <footer className="border-t border-border/60 bg-card/40">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 text-center md:grid-cols-4 md:text-left">
+          {/* Brand */}
+          <div className="md:col-span-1">
+            <div className="mb-4 flex items-center justify-center gap-2 md:justify-start">
+              <img
+                src="/logo.png"
+                alt="Afrika Journals"
+                className="h-14 w-auto object-contain"
+              />
+              <span className="brand-wordmark text-xl font-bold">
+                Afrika Journals
+              </span>
             </div>
-            <p className="text-gray-700 mb-4">
-              Spotlighting African research and fostering global appreciation for the continent’s intellectual diversity.
+            <p className="mb-4 text-sm text-muted-foreground">
+              Spotlighting African research and fostering global appreciation
+              for the continent's intellectual diversity.
             </p>
-            <div className="flex items-center justify-center md:justify-start space-x-2 text-gray-700">
-              <Mail size={20} />
+            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground md:justify-start">
+              <Mail size={16} />
               <span>info@AfrikaJournals.com</span>
             </div>
           </div>
 
-          {/* Welcome Section */}
-          <div className="text-center">
-            <h3 className="text-lg font-semibold mb-4">Welcome to Afrika Journals Platform!</h3>
-            <p className="text-gray-700">
-              Dedicated to amplifying African research, this platform uses AI to aid with journals and articles research.
-              While evolving, we invite contributions to refine data accuracy and enrich visibility.
-              Together, we’re shaping a trusted hub for African scholarship.
-            </p>
+          {/* Explore */}
+          <div>
+            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-brand">
+              Explore
+            </h3>
+            <ul className="space-y-2">
+              {navigation.explore.map((item) => (
+                <li key={item.name}>
+                  <Link
+                    to={item.href}
+                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {item.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Resources Section */}
+          {/* Account */}
           <div>
-            <h3 className="text-lg font-semibold mb-4">Resources</h3>
+            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-brand">
+              Account
+            </h3>
+            <ul className="space-y-2">
+              {navigation.account.map((item) => (
+                <li key={item.name}>
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {item.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Resources */}
+          <div>
+            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-brand">
+              Resources
+            </h3>
             <ul className="space-y-2">
               {navigation.resources.map((item) => (
                 <li key={item.name}>
-                  <a href={item.href} className="text-gray-700 hover:text-white transition-colors">
+                  <a
+                    href={item.href}
+                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  >
                     {item.name}
                   </a>
                 </li>
@@ -67,9 +111,8 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Copyright */}
-        <div className="border-t border-gray-800 mt-12 pt-8 text-center text-gray-600">
-          <p>© Copyright 2025, All Rights Reserved</p>
+        <div className="mt-12 border-t border-border/60 pt-6 text-center text-xs text-muted-foreground">
+          <p>© Copyright 2026, Afrika Journals. All rights reserved.</p>
         </div>
       </div>
     </footer>

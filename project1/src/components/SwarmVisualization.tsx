@@ -3,8 +3,8 @@
 
 // import { SimulationNodeDatum } from 'd3';
 // // API Endpoints
-// const API_ARTICLES = "https://backend.afrikajournals.org/journal_api/api/article/";
-// const API_JOURNALS = "https://backend.afrikajournals.org/journal_api/journals/";
+// const API_ARTICLES = "/journal_api/api/article/";
+// const API_JOURNALS = "/journal_api/journals/";
 
 // // TypeScript Interface for Journal Data
 // interface JournalData extends d3.SimulationNodeDatum {

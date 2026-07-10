@@ -49,7 +49,7 @@ export default function CitationsDialog({ journal, open, onOpenChange }: Citatio
       setIsLoading(true);
       try {
         // Fetch citations from the API
-        const response = await fetch('https://backend.afrikajournals.org/journal_api/journals/');
+        const response = await fetch('/journal_api/journals/');
         if (!response.ok) {
           throw new Error(`API error: ${response.status}`);
         }

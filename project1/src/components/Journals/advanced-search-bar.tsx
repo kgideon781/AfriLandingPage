@@ -141,7 +141,7 @@ export default function AdvancedSearchBar({
 
 
 
-  // https://backend.afrikajournals.org/journal_api/journals/search/?page=${page}&limit=100
+  // /journal_api/journals/search/?page=${page}&limit=100
   // const fetchFilterOptions = async () => {
   //   setIsLoadingFilters(true);
   //   try {

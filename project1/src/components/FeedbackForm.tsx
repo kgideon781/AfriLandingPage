@@ -17,7 +17,7 @@ const FeedbackForm: React.FC<FeedbackFormProps> = ({ isOpen, onClose }) => {
     setStatus('submitting');
 
     try {
-      await axios.post('https://backend.afrikajournals.org/journal_api/api/feedback/', formData);
+      await axios.post('/journal_api/api/feedback/', formData);
       setStatus('success');
       setFormData({ name: '', email: '', question: '' });
       setTimeout(() => {

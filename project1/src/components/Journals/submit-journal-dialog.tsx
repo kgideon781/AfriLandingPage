@@ -29,7 +29,7 @@ export default function AuthDialog({
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const API_BASE_URL = "https://backend.afrikajournals.org";
+  const API_BASE_URL = "";
 
   const validatePassword = (password: string) =>
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(password);

@@ -6,23 +6,24 @@ import { Hero } from "../components/Journals/hero";
 import AdvancedSearchBar from "../components/Journals/advanced-search-bar";
 import SubmitJournalDialog from "../components/Journals/submit-journal-dialog";
 import AIResearchAssistant from "../components/Journals/ai-research-assistant";
-import Navbar from "@/components/Navbar2";
+import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { API_ENDPOINTS } from "@/components/Journals/lib/config";
 
 export default function JournalsPage() {
   const [showSubmitDialog, setShowSubmitDialog] = useState(false);
   const [showAIAssistant, setShowAIAssistant] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
   const [searchParams, setSearchParams] = useState({
     query: "",
     type: "keyword",
   });
+  const [totalJournals, setTotalJournals] = useState(2000);
 
   const [urlSearchParams] = useSearchParams();
   const countryFromURL = urlSearchParams.get("country");
 
   useEffect(() => {
-    window.scrollTo(0, 0); // ✅ Scroll to top on load
+    window.scrollTo(0, 0);
   }, []);
 
   useEffect(() => {
@@ -31,30 +32,41 @@ export default function JournalsPage() {
     }
   }, [countryFromURL]);
 
-  const handleSearch = (query: string, type: string) => {
-    setSearchParams({ query, type });
-  };
-
-  const handleCountrySearch = (country: string) => {
-    setSearchParams({ query: country, type: "country" });
-  };
+  // Fetch the real total so the hero's "Search 2004 journals" line isn't stale
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`${API_ENDPOINTS.JOURNALS_SEARCH}?page_size=1`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled && typeof data?.count === "number") {
+          setTotalJournals(data.count);
+        }
+      } catch {
+        /* nice-to-have */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
-    // <main className="min-h-screen bg-gradient-to-r from-yellow-300/20 to-green-300/20">
-    // <main className="min-h-screen pt-20 bg-gradient-to-r from-yellow-300/20 to-green-300/20">
-    <main className="min-h-screen pt-20 overflow-y-auto bg-gradient-to-r from-yellow-300/20 to-green-300/20">
+    <main className="min-h-screen overflow-y-auto bg-background text-foreground">
       <Navbar />
-      
-      <div className="container mx-auto py-10 px-4">
-        <div className="space-y-6">
-          {/* <Worldmap onCountryClick={handleCountrySearch} /> */}
-          <AdvancedSearchBar
-            initialQuery={searchParams.query}
-            searchType={searchParams.type}
-            showFilters={showFilters}
-            onAISearchClick={() => setShowAIAssistant(true)}
-          />
-        </div>
+
+      <div className="pt-20">
+        <Hero totalJournals={totalJournals} />
+      </div>
+
+      <div className="mx-auto max-w-7xl px-4 pb-16 pt-4 sm:px-6 lg:px-10">
+        <AdvancedSearchBar
+          initialQuery={searchParams.query}
+          searchType={searchParams.type}
+          showFilters={false}
+          onAISearchClick={() => setShowAIAssistant(true)}
+        />
 
         <SubmitJournalDialog
           open={showSubmitDialog}
@@ -65,34 +77,8 @@ export default function JournalsPage() {
           open={showAIAssistant}
           onOpenChange={() => setShowAIAssistant(!showAIAssistant)}
         />
-
-        {/* Floating AI Assistant Button */}
-        {/* <button
-          onClick={() => setShowAIAssistant(true)}
-          className="fixed bottom-6 right-6 bg-green-400 text-white rounded-full p-4 shadow-lg hover:bg-primary/90 transition-colors"
-          aria-label="Research Assistant"
-        >
-          <div className="absolute inset-0 rounded-full bg-primary animate-ping opacity-20 [animation-duration:4s]"></div>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="lucide lucide-sparkles"
-          >
-            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
-            <path d="M5 3v4" />
-            <path d="M19 17v4" />
-            <path d="M3 5h4" />
-            <path d="M17 19h4" />
-          </svg>
-        </button> */}
       </div>
+
       <Footer />
     </main>
   );

@@ -106,7 +106,7 @@ export async function fetchJournals(
 //   limit = 10,
 //   filters: Filter[] = []
 // ) {
-//   // https://backend.afrikajournals.org/journal_api/journals/search/?query=${query}&page=${page}&page_size=${limit}
+//   // /journal_api/journals/search/?query=${query}&page=${page}&page_size=${limit}
 //   try {
 //     const response = await fetch(
 //       `${BASE_URL}/journal_api/journals/search/?query=${query}&page=${page}&page_size=${limit}`

@@ -136,7 +136,7 @@ export default function JournalList({
           return (
             <Card
               key={journal.id}
-              className="w-full bg-white/80 backdrop-blur-sm hover:shadow-md transition-shadow"
+              className="w-full bg-card/70 border-border/60 backdrop-blur-sm hover:border-brand/40 hover:shadow-lg transition-all"
             >
               <CardHeader className="pb-2">
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
@@ -283,8 +283,8 @@ export default function JournalList({
                           Object.keys(journalVolumes[journal.id]).length ===
                             0 ? (
                           /* --- EMPTY STATE UI --- */
-                          <div className="flex flex-col items-center justify-center py-12 border-2 border-dashed rounded-lg bg-gray-50/50">
-                            <div className="bg-white p-3 rounded-full shadow-sm mb-3">
+                          <div className="flex flex-col items-center justify-center py-12 border-2 border-dashed border-border/60 rounded-lg bg-background/40">
+                            <div className="bg-card/70 p-3 rounded-full shadow-sm mb-3 border border-border/60">
                               <FileText className="h-8 w-8 text-muted-foreground/40" />
                             </div>
                             <h3 className="font-medium text-gray-900">
@@ -301,7 +301,7 @@ export default function JournalList({
                             ([volumeName, volume]: [string, any]) => (
                               <div
                                 key={volumeName}
-                                className="border rounded p-4 bg-gray-50"
+                                className="border border-border/60 rounded-lg p-4 bg-background/40"
                               >
                                 <h3 className="font-semibold text-gray-900">
                                   {volumeName} ({volume.year})
@@ -425,7 +425,7 @@ export default function JournalList({
             <span className="font-medium">{totalJournals}</span> journals
           </div>
 
-          <div className="flex items-center space-x-2 bg-white p-2 rounded-md shadow-sm">
+          <div className="flex items-center space-x-2 bg-card/70 p-2 rounded-md border border-border/60">
             <Button
               variant="outline"
               size="sm"

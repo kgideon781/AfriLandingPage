@@ -1,40 +1,46 @@
-"use client"
+"use client";
 
-// Import the motion library at the top
-import { motion } from "framer-motion"
-import { BookOpen, GraduationCap, Globe2 } from "lucide-react"
-import UserAccountNav from "@/components/Journals/user-account-nav"
-
+import { motion } from "framer-motion";
+import { BookOpen, GraduationCap, Globe2 } from "lucide-react";
+import UserAccountNav from "@/components/Journals/user-account-nav";
 
 interface HeroProps {
-  totalJournals: number
+  totalJournals: number;
 }
 
 export function Hero({ totalJournals }: HeroProps) {
   return (
-    <section className="relative overflow-hidden bg-primary px-6 py-24 text-green-400">
-      <div className="absolute items-center gap-2 top-0 right-0 m-4">
-          <UserAccountNav isLoggedIn={false} />
-        </div>
+    <section className="relative overflow-hidden py-20 md:py-24">
+      {/* Subtle radial + top-fade so the hero reads as a distinct band */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_hsl(var(--brand)/0.10),_transparent_65%)]" />
+
+      <div className="absolute right-4 top-4 z-10">
+        <UserAccountNav isLoggedIn={false} />
+      </div>
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mx-auto max-w-5xl text-center"
+        className="relative mx-auto max-w-5xl px-6 text-center"
       >
-        <h1 className="mb-6 text-4xl font-bold leading-tight tracking-tighter md:text-6xl">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-brand">
+          The catalogue
+        </p>
+        <h1 className="brand-wordmark mb-4 text-4xl font-bold leading-tight tracking-tight md:text-5xl lg:text-6xl">
           Discover African Academic Excellence
         </h1>
-        <p className="mx-auto mb-8 max-w-2xl text-lg text-primary-foreground/80">
-          Access {totalJournals.toLocaleString()} peer-reviewed journals from across Africa, featuring groundbreaking
-          research and scholarly articles.
+        <p className="mx-auto mb-10 max-w-2xl text-sm text-muted-foreground md:text-base">
+          Search {totalJournals.toLocaleString()} peer-reviewed journals from
+          across Africa — filter by discipline, country, indexing status and
+          more.
         </p>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {[
             {
               icon: BookOpen,
               title: "Peer-Reviewed",
-              description: "Quality assured academic content",
+              description: "Quality-assured academic content",
             },
             {
               icon: GraduationCap,
@@ -52,18 +58,21 @@ export function Hero({ totalJournals }: HeroProps) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 + index * 0.1 }}
-              className="rounded-lg bg-white/10 p-6 backdrop-blur-sm"
+              className="surface-card p-6 text-left"
             >
-              <feature.icon className="mx-auto mb-4 h-8 w-8" aria-hidden="true" />
-              <h3 className="mb-2 font-semibold">{feature.title}</h3>
-              <p className="text-sm text-primary-foreground/70">{feature.description}</p>
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-brand/15 text-brand">
+                <feature.icon className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="mb-1 font-semibold text-foreground">
+                {feature.title}
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                {feature.description}
+              </p>
             </motion.div>
           ))}
         </div>
-
-      
       </motion.div>
     </section>
-  )
+  );
 }
-

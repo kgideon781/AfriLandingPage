@@ -42,7 +42,7 @@ export async function fetchJournals(query = "", filters: Filter[] = []) {
   try {
     // Fetch all journals from the API
     const response = await fetch(
-      "https://backend.afrikajournals.org/journal_api/journals/"
+      "/journal_api/journals/"
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -89,7 +89,7 @@ export async function fetchRecommendedJournals() {
   try {
     // Fetch all journals from the API
     const response = await fetch(
-      "https://backend.afrikajournals.org/journal_api/journals/"
+      "/journal_api/journals/"
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -123,7 +123,7 @@ export async function fetchRecommendedFilters() {
   try {
     // Fetch all journals from the API
     const response = await fetch(
-      "https://backend.afrikajournals.org/journal_api/journals/"
+      "/journal_api/journals/"
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -214,7 +214,7 @@ export async function fetchRecommendedCitations(
   try {
     // Fetch journal details from the API
     const response = await fetch(
-      `https://backend.afrikajournals.org/journal_api/journals/${journalId}`
+      `/journal_api/journals/${journalId}`
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -271,7 +271,7 @@ export async function fetchJournalVolumes(journalId: string) {
   try {
     // Fetch volumes for the given journal ID
     const volumesResponse = await fetch(
-      `https://backend.afrikajournals.org/journal_api/api/volume/?journalId=${journalId}`
+      `/journal_api/api/volume/?journalId=${journalId}`
     );
     if (!volumesResponse.ok) {
       throw new Error(`API error: ${volumesResponse.status}`);
@@ -282,7 +282,7 @@ export async function fetchJournalVolumes(journalId: string) {
     const volumesWithArticles = await Promise.all(
       volumes.map(async (volume: any) => {
         const articlesResponse = await fetch(
-          `https://backend.afrikajournals.org/journal_api/api/article/?volumeId=${volume.id}`
+          `/journal_api/api/article/?volumeId=${volume.id}`
         );
         if (!articlesResponse.ok) {
           throw new Error(`API error: ${articlesResponse.status}`);
@@ -303,7 +303,7 @@ export async function fetchJournalVolumes(journalId: string) {
 export async function fetchThematicAreas() {
   try {
     const response = await fetch(
-      "https://backend.afrikajournals.org/journal_api/api/thematic/"
+      "/journal_api/api/thematic/"
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -319,7 +319,7 @@ export async function fetchThematicAreas() {
 export async function fetchPlatforms() {
   try {
     const response = await fetch(
-      "https://backend.afrikajournals.org/journal_api/api/platform/"
+      "/journal_api/api/platform/"
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -335,7 +335,7 @@ export async function fetchPlatforms() {
 export async function fetchLanguages() {
   try {
     const response = await fetch(
-      "https://backend.afrikajournals.org/journal_api/api/languages/"
+      "/journal_api/api/languages/"
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -351,7 +351,7 @@ export async function fetchLanguages() {
 export async function fetchCountries() {
   try {
     const response = await fetch(
-      "https://backend.afrikajournals.org/journal_api/api/country/"
+      "/journal_api/api/country/"
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -367,7 +367,7 @@ export async function fetchCountries() {
 export async function fetchJournalsFromAPI(page = 1, limit = 10) {
   try {
     const response = await fetch(
-      `https://backend.afrikajournals.org/journal_api/journals/?page=${page}&limit=${limit}`
+      `/journal_api/journals/?page=${page}&limit=${limit}`
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -383,7 +383,7 @@ export async function fetchJournalsFromAPI(page = 1, limit = 10) {
 export async function fetchJournalDetailsFromAPI(journalId: string) {
   try {
     const response = await fetch(
-      `https://backend.afrikajournals.org/journal_api/journals/${journalId}`
+      `/journal_api/journals/${journalId}`
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -413,7 +413,7 @@ export async function searchJournalsFromAPI(
     });
 
     const response = await fetch(
-      `https://backend.afrikajournals.org/journal_api/journals/search/?${params.toString()}`
+      `/journal_api/journals/search/?${params.toString()}`
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -429,7 +429,7 @@ export async function searchJournalsFromAPI(
 export async function fetchCountryStatsFromAPI() {
   try {
     const response = await fetch(
-      `https://backend.afrikajournals.org/journal_api/api/journals/country-count/`
+      `/journal_api/api/journals/country-count/`
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -459,7 +459,7 @@ export async function downloadStatsFromAPI(
     });
 
     const response = await fetch(
-      `https://backend.afrikajournals.org/journal_api/journals/stats/download/?${params.toString()}`
+      `/journal_api/journals/stats/download/?${params.toString()}`
     );
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
@@ -504,7 +504,7 @@ export async function fetchPaginatedJournals(
     }
 
     const response = await fetch(
-      `https://backend.afrikajournals.org/journal_api/journals/?${params.toString()}`
+      `/journal_api/journals/?${params.toString()}`
     );
 
     if (!response.ok) {

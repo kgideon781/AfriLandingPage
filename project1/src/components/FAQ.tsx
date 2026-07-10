@@ -37,41 +37,43 @@ const FAQ = () => {
   ];
 
   return (
-    <section id="faq" className="py-16 bg-yellow-500/5" ref={ref}>
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold text-primary-600 mb-4">
+    <section id="faq" className="py-20" ref={ref}>
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand">
+            Need help?
+          </p>
+          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
             Frequently Asked Questions
           </h2>
-          <p className="text-gray-600">
-            We encourage our students, researchers, and professors to ask us any
-            questions regarding our journals. Our skilled mentors are ready to
-            answer all your questions 24/7.
+          <p className="text-muted-foreground max-w-2xl mx-auto text-sm">
+            Everything you need to know about exploring, submitting, and reviewing
+            on Afrika Journals.
           </p>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           {faqs.map((faq, index) => (
             <motion.div
               key={index}
               initial={{ opacity: 0, y: 20 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
+              transition={{ duration: 0.5, delay: index * 0.08 }}
             >
               <Disclosure>
                 {({ open }) => (
-                  <div className=" border border-gray-200 rounded-lg">
-                    <Disclosure.Button className="flex justify-between w-full px-4 py-4 text-left">
-                      <span className="font-semibold text-gray-900">
+                  <div className="surface-card overflow-hidden">
+                    <Disclosure.Button className="flex justify-between w-full px-5 py-4 text-left hover:bg-brand/5 transition-colors">
+                      <span className="font-semibold text-foreground pr-4">
                         {faq.question}
                       </span>
                       <ChevronDown
                         className={`${
                           open ? "transform rotate-180" : ""
-                        } w-5 h-5 text-gray-500`}
+                        } h-5 w-5 flex-shrink-0 text-brand transition-transform`}
                       />
                     </Disclosure.Button>
-                    <Disclosure.Panel className="px-4 py-4 text-gray-600 border-t border-gray-200">
+                    <Disclosure.Panel className="px-5 py-4 text-muted-foreground border-t border-border/60 text-sm leading-relaxed">
                       {faq.answer}
                     </Disclosure.Panel>
                   </div>

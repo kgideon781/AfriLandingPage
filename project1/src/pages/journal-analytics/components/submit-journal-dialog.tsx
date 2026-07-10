@@ -30,7 +30,7 @@ export default function SubmitJournalDialog({
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const API_BASE_URL = "https://backend.afrikajournals.org";
+  const API_BASE_URL = "";
 
   // Function to handle login
   const handleLogin = async (e: SyntheticEvent) => {

@@ -1,37 +1,40 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Menu } from "@headlessui/react";
-import { Search, Globe, X, MenuIcon,Languages} from "lucide-react";
+import { X, Menu as MenuIcon, Languages } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
+const NAV_ITEMS = [
+  { label: "Journals", target: "journals" },
+  { label: "Articles", target: "articles" },
+  { label: "Explorer", target: "journalexplorer" },
+  { label: "About", target: "about" },
+  { label: "FAQ", target: "faq" },
+];
+
+const LANGUAGES = [
+  { code: "en", label: "English" },
+  { code: "zu", label: "Zulu" },
+  { code: "pt", label: "Portuguese" },
+  { code: "fr", label: "French" },
+  { code: "sw", label: "Swahili" },
+  { code: "ha", label: "Hausa" },
+  { code: "es", label: "Spanish" },
+];
 
 const Navbar: React.FC = () => {
-  const [language, setLanguage] = useState<string>("EN");
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [searchResults, setSearchResults] = useState<any[]>([]);
-  const [showSearch, setShowSearch] = useState<boolean>(false);
+  const [, setLanguage] = useState<string>("EN");
   const [atTop, setAtTop] = useState<boolean>(true);
   const [isVisible, setIsVisible] = useState<boolean>(true);
   const [prevScrollPos, setPrevScrollPos] = useState<number>(0);
-  //mobile navigation added
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const location = useLocation();
   const navigate = useNavigate();
 
-  const languages = [
-    { code: "en", label: "English" },
-    { code: "zu", label: "Zulu" },
-    { code: "pt", label: "Portuguese" },
-    { code: "fr", label: "French" },
-    { code: "sw", label: "Swahili" },
-    { code: "ha", label: "Hausa" },
-    { code: "es", label: "Spanish" },
-  ];
-
   const handleScroll = useCallback(() => {
     const currentScrollPos = window.pageYOffset;
     setIsVisible(currentScrollPos < prevScrollPos || currentScrollPos === 0);
-    setAtTop(currentScrollPos === 0);
+    setAtTop(currentScrollPos < 40);
     setPrevScrollPos(currentScrollPos);
   }, [prevScrollPos]);
 
@@ -44,126 +47,70 @@ const Navbar: React.FC = () => {
     if (location.pathname !== "/") {
       navigate("/");
       setTimeout(() => {
-        const section = document.getElementById(sectionId);
-        if (section) {
-          section.scrollIntoView({ behavior: "smooth" });
-        }
+        document
+          .getElementById(sectionId)
+          ?.scrollIntoView({ behavior: "smooth" });
       }, 100);
     } else {
-      const section = document.getElementById(sectionId);
-      if (section) {
-        section.scrollIntoView({ behavior: "smooth" });
-      }
+      document
+        .getElementById(sectionId)
+        ?.scrollIntoView({ behavior: "smooth" });
     }
+    setMobileMenuOpen(false);
   };
 
   return (
     <nav
       id="navbarTop"
-      className={`fixed top-0 z-50 transition-all duration-300 w-full px-4 sm:px-6 lg:px-16 xl:px-56 py-4 flex justify-between items-center ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isVisible ? "translate-y-0" : "-translate-y-full"
-      } ${atTop && !mobileMenuOpen ? "" : "bg-primary-600"}`}
+      } ${
+        atTop && !mobileMenuOpen
+          ? "bg-transparent"
+          : "border-b border-border/60 bg-background/85 backdrop-blur-md"
+      }`}
     >
-      <Link to="/" className="flex items-center gap-x-4 font-semibold text-xl">
-        <img
-          src="/logo.png"
-          alt="Logo"
-          className="h-28 w-32 object-contain opacity-75 hover:opacity-90 transition-opacity"
-        />
-      </Link>
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-10">
+        {/* Brand */}
+        <Link to="/" className="flex items-center gap-2.5">
+          <img
+            src="/logo.png"
+            alt="Afrika Journals"
+            className="h-12 w-auto object-contain md:h-14"
+          />
+          <span className="brand-wordmark hidden text-lg font-bold sm:inline">
+            Afrika Journals
+          </span>
+        </Link>
 
-      <div className="hidden md:flex items-center space-x-10">
-        {[
-          "Journal Explorer",
-          "Journals",
-          "Articles",
-          // "Conferences",
-          "About",
-          // "News & Funding",
-          "Testimonials",
-          "FAQ",
-        ].map((item) => (
-          <button
-            key={item}
-            onClick={() =>
-              handleNavigation(item.toLowerCase().replace(/\s+/g, "").trim())
-            }
-            className="text-yellow-200 font-semibold hover:text-green-400 transition-colors duration-200 relative group"
-          >
-            {item}
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-green-400 transition-all duration-200 group-hover:w-full" />
-          </button>
-        ))}
+        {/* Desktop nav */}
+        <div className="hidden items-center gap-1 md:flex">
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.target}
+              onClick={() => handleNavigation(item.target)}
+              className="group relative rounded-full px-4 py-2 text-sm font-medium text-foreground/80 transition hover:bg-brand/10 hover:text-brand"
+            >
+              {item.label}
+              <span className="pointer-events-none absolute inset-x-4 -bottom-0.5 h-0.5 origin-center scale-x-0 rounded-full bg-brand transition-transform duration-200 group-hover:scale-x-100" />
+            </button>
+          ))}
 
-        <Menu as="div" className="relative ml-6">
-          <Menu.Button className="p-2 rounded-full bg-primary-600 text-white hover:bg-primary-700">
-            {/* <Globe className="h-5 w-5" /> */}
-            <Languages className="h-5 w-5" />
-          </Menu.Button>
-          <Menu.Items className="absolute right-0 mt-2 w-40 bg-white rounded-lg shadow-xl ring-1 ring-black ring-opacity-5">
-            {languages.map((lang) => (
-              <Menu.Item key={lang.code}>
-                {({ active }) => (
-                  <button
-                    onClick={() => setLanguage(lang.label)}
-                    className={`${active ? "bg-gray-200" : "text-gray-700"} block px-4 py-2 text-sm`}
-                  >
-                    {lang.label}
-                  </button>
-                )}
-              </Menu.Item>
-            ))}
-          </Menu.Items>
-        </Menu>
-      </div>
+          <div className="mx-2 h-6 w-px bg-border" />
 
-      {/* <div className="flex items-center space-x-6 md:hidden">
-        <Menu as="div" className="relative">
-          <Menu.Button className="p-2 rounded-full bg-primary-600 text-white hover:bg-primary-700">
-            <Globe className="h-5 w-5" />
-          </Menu.Button>
-          <Menu.Items className="absolute right-0 mt-2 w-40 bg-white rounded-lg shadow-xl ring-1 ring-black ring-opacity-5">
-            {languages.map((lang) => (
-              <Menu.Item key={lang.code}>
-                {({ active }) => (
-                  <button
-                    onClick={() => setLanguage(lang.label)}
-                    className={`${active ? "bg-gray-200" : "text-gray-700"} block px-4 py-2 text-sm`}
-                  >
-                    {lang.label}
-                  </button>
-                )}
-              </Menu.Item>
-            ))}
-          </Menu.Items>
-        </Menu>
-
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 md:hidden"
-        >
-          {mobileMenuOpen ? (
-            <X size={24} />
-          ) : (
-            <MenuIcon size={24} className="text-white" />
-          )}
-        </button>
-      </div> */}
-
-      <div className="flex items-center space-x-6 md:hidden">
-        {!mobileMenuOpen && (
           <Menu as="div" className="relative">
-            <Menu.Button className="p-2 rounded-full bg-primary-600 text-white hover:bg-primary-700">
-              <Globe className="h-5 w-5" />
+            <Menu.Button className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/60 bg-card/60 text-foreground/80 hover:border-brand/40 hover:text-brand">
+              <Languages className="h-4 w-4" />
             </Menu.Button>
-
-            <Menu.Items className="absolute right-0 mt-2 w-40 bg-white rounded-lg shadow-xl ring-1 ring-black ring-opacity-5">
-              {languages.map((lang) => (
+            <Menu.Items className="absolute right-0 mt-2 w-40 overflow-hidden rounded-lg border border-border/60 bg-popover text-popover-foreground shadow-xl">
+              {LANGUAGES.map((lang) => (
                 <Menu.Item key={lang.code}>
                   {({ active }) => (
                     <button
                       onClick={() => setLanguage(lang.label)}
-                      className={`${active ? "bg-gray-200" : "text-gray-700"} block px-4 py-2 text-sm`}
+                      className={`block w-full px-4 py-2 text-left text-sm ${
+                        active ? "bg-brand/10 text-brand" : "text-foreground/80"
+                      }`}
                     >
                       {lang.label}
                     </button>
@@ -172,43 +119,80 @@ const Navbar: React.FC = () => {
               ))}
             </Menu.Items>
           </Menu>
-        )}
 
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2"
-        >
-          {mobileMenuOpen ? (
-            <X size={24} className="text-white" />
-          ) : (
-            <MenuIcon size={24} className="text-white" />
+          <a
+            href="https://dashboard.afrikajournals.org/sign-in"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ml-2 rounded-full border border-brand/40 bg-brand/10 px-4 py-2 text-sm font-semibold text-brand transition hover:bg-brand hover:text-brand-foreground"
+          >
+            Sign in
+          </a>
+        </div>
+
+        {/* Mobile */}
+        <div className="flex items-center gap-2 md:hidden">
+          {!mobileMenuOpen && (
+            <Menu as="div" className="relative">
+              <Menu.Button className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/60 bg-card/60 text-foreground/80">
+                <Languages className="h-4 w-4" />
+              </Menu.Button>
+              <Menu.Items className="absolute right-0 mt-2 w-40 overflow-hidden rounded-lg border border-border/60 bg-popover text-popover-foreground shadow-xl">
+                {LANGUAGES.map((lang) => (
+                  <Menu.Item key={lang.code}>
+                    {({ active }) => (
+                      <button
+                        onClick={() => setLanguage(lang.label)}
+                        className={`block w-full px-4 py-2 text-left text-sm ${
+                          active
+                            ? "bg-brand/10 text-brand"
+                            : "text-foreground/80"
+                        }`}
+                      >
+                        {lang.label}
+                      </button>
+                    )}
+                  </Menu.Item>
+                ))}
+              </Menu.Items>
+            </Menu>
           )}
-        </button>
+          <button
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/60 bg-card/60 text-foreground/80"
+            aria-label="Toggle menu"
+          >
+            {mobileMenuOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <MenuIcon className="h-5 w-5" />
+            )}
+          </button>
+        </div>
       </div>
 
+      {/* Mobile drawer */}
       {mobileMenuOpen && (
-        <div className="absolute top-full left-0 w-full bg-primary-600 flex flex-col items-center py-6 space-y-6 md:hidden">
-          {[
-            "Journal Explorer",
-            "Journals",
-            "Articles",
-             "About",
-            // "Conferences",
-            // "News & Funding",
-            "Testimonials",
-            "FAQ",
-          ].map((item) => (
-            <button
-              key={item}
-              onClick={() => {
-                handleNavigation(item.toLowerCase().replace(/\s+/g, "").trim());
-                setMobileMenuOpen(false);
-              }}
-              className="text-yellow-200 font-semibold hover:text-green-400"
+        <div className="border-t border-border/60 bg-background/95 backdrop-blur-md md:hidden">
+          <div className="flex flex-col items-stretch py-3">
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.target}
+                onClick={() => handleNavigation(item.target)}
+                className="px-6 py-3 text-left text-sm font-medium text-foreground/85 hover:bg-brand/10 hover:text-brand"
+              >
+                {item.label}
+              </button>
+            ))}
+            <a
+              href="https://dashboard.afrikajournals.org/sign-in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 mx-6 rounded-full bg-brand py-2.5 text-center text-sm font-semibold text-brand-foreground"
             >
-              {item}
-            </button>
-          ))}
+              Sign in
+            </a>
+          </div>
         </div>
       )}
     </nav>

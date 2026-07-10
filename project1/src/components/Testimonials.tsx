@@ -106,10 +106,13 @@ const Testimonials = () => {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <h2 className="text-4xl font-bold text-primary-600 mb-4">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand">
+            Trusted by researchers
+          </p>
+          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
             What Our Users Say
           </h2>
-          <div className="w-24 h-1 bg-primary-600 mx-auto rounded-full"></div>
+          <div className="w-24 h-1 bg-brand mx-auto rounded-full"></div>
         </motion.div>
 
         <motion.div
@@ -126,19 +129,16 @@ const Testimonials = () => {
                 scale: 1.02,
                 transition: { duration: 0.2 },
               }}
-              className="bg-white rounded-xl shadow-lg p-8 transform transition-all duration-300 hover:shadow-2xl relative overflow-hidden group"
+              className="surface-card group relative overflow-hidden p-8"
             >
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary-400 to-yellow-500 transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand to-emerald-500 transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
 
               <motion.div variants={quoteVariants} className="relative">
-                <Quote
-                  className="text-primary-600 mb-4 transform -scale-x-100"
-                  size={32}
-                />
+                <Quote className="text-brand mb-4 transform -scale-x-100" size={32} />
                 <StarRating rating={testimonial.rating} />
               </motion.div>
 
-              <p className="text-gray-600 mb-6 leading-relaxed">
+              <p className="text-muted-foreground mb-6 leading-relaxed">
                 {testimonial.quote}
               </p>
 
@@ -147,19 +147,14 @@ const Testimonials = () => {
                   <img
                     src={testimonial.image}
                     alt={testimonial.author}
-                    className="w-14 h-14 rounded-full object-cover ring-4 ring-gray-50"
-                  />
-                  <motion.div
-                    className="absolute inset-0 rounded-full bg-primary-500 mix-blend-multiply"
-                    initial={{ opacity: 0 }}
-                    whileHover={{ opacity: 0.2 }}
+                    className="w-14 h-14 rounded-full object-cover ring-2 ring-brand/30"
                   />
                 </div>
                 <div className="ml-4">
-                  <h4 className="font-semibold text-gray-900">
+                  <h4 className="font-semibold text-foreground">
                     {testimonial.author}
                   </h4>
-                  <p className="text-gray-600 text-sm">{testimonial.title}</p>
+                  <p className="text-muted-foreground text-sm">{testimonial.title}</p>
                 </div>
               </div>
             </motion.div>

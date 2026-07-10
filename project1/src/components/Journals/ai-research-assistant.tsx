@@ -56,7 +56,7 @@ export default function AIResearchAssistant({ open, onOpenChange }: AIResearchAs
   const fetchRecommendations = async () => {
     setIsLoadingRecommendations(true);
     try {
-      const response = await fetch('https://backend.afrikajournals.org/journal_api/api/article/');
+      const response = await fetch('/journal_api/api/article/');
       if (!response.ok) throw new Error(`API error: ${response.status}`);
 
       const data = await response.json();
@@ -103,7 +103,7 @@ export default function AIResearchAssistant({ open, onOpenChange }: AIResearchAs
   const fetchJournalRecommendations = async () => {
     setIsLoadingJournals(true);
     try {
-      const response = await fetch('https://backend.afrikajournals.org/journal_api/journals/');
+      const response = await fetch('/journal_api/journals/');
       if (!response.ok) throw new Error(`API error: ${response.status}`);
 
       const data = await response.json();
