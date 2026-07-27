@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Menu } from "@headlessui/react";
 import { X, Menu as MenuIcon, Languages } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth, signInHref } from "@/context/AuthContext";
 
 const NAV_ITEMS = [
   { label: "Journals", target: "journals" },
@@ -29,7 +30,8 @@ const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const location = useLocation();
-  const navigate = useNavigate();
+  const navigate = useNavigate()
+  const { user, isAuthenticated, signOut } = useAuth();
 
   const handleScroll = useCallback(() => {
     const currentScrollPos = window.pageYOffset;
@@ -136,18 +138,42 @@ const Navbar: React.FC = () => {
             </Menu.Items>
           </Menu>
 
-          <a
-            href="https://dashboard.afrikajournals.org/sign-in"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`ml-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
-              overDarkHero
-                ? "bg-brand text-brand-foreground hover:bg-brand/90"
-                : "border border-brand/40 bg-brand/10 text-brand hover:bg-brand hover:text-brand-foreground"
-            }`}
-          >
-            Sign in
-          </a>
+          {isAuthenticated ? (
+            <div
+              className={`ml-2 flex items-center gap-3 rounded-full px-3 py-1.5 text-sm ${
+                overDarkHero
+                  ? "bg-white/15 text-white backdrop-blur"
+                  : "border border-brand/40 bg-brand/10 text-brand"
+              }`}
+            >
+              <span className="max-w-[9rem] truncate font-medium">
+                {user?.user_name || user?.email || "Signed in"}
+              </span>
+              <a
+                href="https://dashboard.afrikajournals.org/"
+                className="text-xs underline decoration-dotted underline-offset-2 opacity-80 hover:opacity-100"
+              >
+                Dashboard
+              </a>
+              <button
+                onClick={signOut}
+                className="text-xs underline decoration-dotted underline-offset-2 opacity-80 hover:opacity-100"
+              >
+                Sign out
+              </button>
+            </div>
+          ) : (
+            <a
+              href={signInHref()}
+              className={`ml-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                overDarkHero
+                  ? "bg-brand text-brand-foreground hover:bg-brand/90"
+                  : "border border-brand/40 bg-brand/10 text-brand hover:bg-brand hover:text-brand-foreground"
+              }`}
+            >
+              Sign in
+            </a>
+          )}
         </div>
 
         {/* Mobile */}
@@ -214,14 +240,32 @@ const Navbar: React.FC = () => {
                 {item.label}
               </button>
             ))}
-            <a
-              href="https://dashboard.afrikajournals.org/sign-in"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 mx-6 rounded-full bg-brand py-2.5 text-center text-sm font-semibold text-brand-foreground"
-            >
-              Sign in
-            </a>
+            {isAuthenticated ? (
+              <div className="mt-2 mx-6 flex flex-col items-stretch gap-2 rounded-2xl border border-brand/20 bg-brand/5 p-3 text-sm">
+                <span className="truncate font-medium text-foreground">
+                  {user?.user_name || user?.email || "Signed in"}
+                </span>
+                <a
+                  href="https://dashboard.afrikajournals.org/"
+                  className="rounded-full bg-brand py-2 text-center text-sm font-semibold text-brand-foreground"
+                >
+                  Dashboard
+                </a>
+                <button
+                  onClick={signOut}
+                  className="rounded-full border border-brand/40 py-2 text-sm text-brand"
+                >
+                  Sign out
+                </button>
+              </div>
+            ) : (
+              <a
+                href={signInHref()}
+                className="mt-2 mx-6 rounded-full bg-brand py-2.5 text-center text-sm font-semibold text-brand-foreground"
+              >
+                Sign in
+              </a>
+            )}
           </div>
         </div>
       )}
