@@ -191,11 +191,11 @@ export default function JournalList({
                         <div className="text-muted-foreground text-sm leading-relaxed">
                           <p>
                             {expandedSummaries[journal.id] ||
-                            journal.summary.length <= 180
-                              ? journal.summary
-                              : `${journal.summary.substring(0, 180)}...`}
+                            (journal.summary ?? '').length <= 180
+                              ? (journal.summary ?? '')
+                              : `${(journal.summary ?? '').substring(0, 180)}...`}
 
-                            {journal.summary.length > 180 && (
+                            {(journal.summary ?? '').length > 180 && (
                               <button
                                 onClick={() => toggleSummary(journal.id)}
                                 className="ml-2 text-primary font-medium hover:underline focus:outline-none"
