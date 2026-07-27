@@ -255,13 +255,13 @@ const cards = [
     icon: FileEdit,
     title: "Submit manuscript",
     desc: "Upload and track your research manuscript submission.",
-    href: "https://dashboard.afrikajournals.org",
+    href: "https://dashboard.afrikajournals.org/submit_manuscripts",
   },
   {
     icon: BookOpen,
-    title: "Add journal",
-    desc: "Register and list your African journal on the platform.",
-    href: "https://dashboard.afrikajournals.org/journal_update",
+    title: "Submit a Journal",
+    desc: "Register your African journal for approval and listing on the platform.",
+    href: "https://dashboard.afrikajournals.org/submit_journal",
   },
   {
     icon: FileText,
