@@ -57,7 +57,7 @@ export default function AuthDialog({
         if (!res.ok) throw new Error("Failed to register.");
         console.log("Submitting login form...");
 
-        window.location.assign("https://afrijour.web.app/");
+        window.location.assign("https://dashboard.afrikajournals.org/submit_journal/");
       }
 
       if (tab === "login") {
@@ -68,7 +68,7 @@ export default function AuthDialog({
         });
         if (!res.ok) throw new Error("Invalid credentials.");
         
-        window.location.assign("https://afrijour.web.app/");
+        window.location.assign("https://dashboard.afrikajournals.org/submit_journal/");
       }
 
       if (tab === "reset") {
@@ -92,7 +92,7 @@ export default function AuthDialog({
       setLoading(true);
       setError(null);
       await new Promise((resolve) => setTimeout(resolve, 1500)); // Replace with real login
-      window.location.assign("https://afrijour.web.app/");
+      window.location.assign("https://dashboard.afrikajournals.org/submit_journal/");
     } catch {
       setError("Google login failed. Try again.");
     } finally {
